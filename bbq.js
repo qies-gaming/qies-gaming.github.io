@@ -9,7 +9,7 @@
   function sdClass(){document.documentElement.className=document.documentElement.className.replace(/\bbbq-sd\b/g,'').trim()+(cur===0?' bbq-sd':'')}
   function mount(){
     if(document.getElementById('bbq'))return;
-    var st=document.createElement('style');st.textContent='.bbq-sd canvas{image-rendering:pixelated!important;image-rendering:crisp-edges!important}';document.head.appendChild(st);
+    var st=document.createElement('style');st.textContent='.bbq-sd canvas{image-rendering:pixelated!important;image-rendering:crisp-edges!important}.bbq-big canvas.qg-canvas{max-width:100vw!important;display:block;margin:0 auto}';document.head.appendChild(st);
     var box=document.createElement('div');box.id='bbq';box.setAttribute('dir','ltr');
     box.style.cssText='position:absolute;left:50%;top:3px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.92);border:2px solid #3b2418;border-radius:999px;padding:3px 6px;font:700 12px system-ui,sans-serif;color:#3b2418;box-shadow:0 2px 6px rgba(0,0,0,.2)';
     var ic=document.createElement('span');ic.textContent='\u{1F5BC}';box.appendChild(ic);
@@ -23,6 +23,15 @@
       btns.push([b,i]);box.appendChild(b);
     });
     box.appendChild(note);
+    function fit(){var cv=document.querySelector('canvas.qg-canvas');if(!cv)return;if(document.documentElement.className.indexOf('bbq-big')<0){cv.style.removeProperty('height');cv.style.removeProperty('width');return}var h=document.fullscreenElement?innerHeight-60:Math.min(screen.availHeight||800,900)-170;cv.style.setProperty('height',Math.max(300,h)+'px','important');cv.style.setProperty('width','auto','important')}
+    window.addEventListener('resize',fit);
+    var fb=document.createElement('button');fb.type='button';fb.textContent='\u26F6 \u062A\u0643\u0628\u064A\u0631';
+    fb.style.cssText='border:0;border-left:2px solid #3b2418;border-radius:0 999px 999px 0;padding:6px 9px;font:inherit;cursor:pointer;background:transparent;color:inherit;min-height:28px;touch-action:manipulation';
+    fb.addEventListener('click',function(e){e.stopPropagation();e.preventDefault&&e.preventDefault();var d=document.documentElement,on=d.className.indexOf('bbq-big')<0;
+      d.className=d.className.replace(/\bbbq-big\b/g,'').trim()+(on?' bbq-big':'');fb.textContent=on?'\u2715':'\u26F6 \u062A\u0643\u0628\u064A\u0631';
+      try{if(on){var p=d.requestFullscreen&&d.requestFullscreen();p&&p.catch&&p.catch(function(){})}else if(document.fullscreenElement){document.exitFullscreen()}}catch(x){}fb.blur();setTimeout(fit,200)});
+    document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement){var d=document.documentElement;d.className=d.className.replace(/\bbbq-big\b/g,'').trim();fb.textContent='\u26F6 \u062A\u0643\u0628\u064A\u0631'}setTimeout(fit,200)});
+    box.appendChild(fb);
     function set(i){
       cur=i;window.__bbK=opts[i][1];try{localStorage.setItem('bb-quality2',opts[i][0])}catch(e){}
       sdClass();paint();
