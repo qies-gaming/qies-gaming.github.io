@@ -14,7 +14,7 @@ function tr(t){
   if(D[m]!==undefined){return t.replace(m,D[m])}
   var o=t.replace(re,function(x,i,s){
     var p=s.charAt(i-1),n=s.charAt(i+x.length);
-    var L=/[\u0600-\u06FF]/;
+    var L=/[\u0621-\u064A\u066E-\u06D3]/;
     if((L.test(p)&&L.test(x.charAt(0)))||(L.test(n)&&L.test(x.charAt(x.length-1))))return x;
     return D[x];
   });
