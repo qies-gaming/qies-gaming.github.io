@@ -1,3 +1,4 @@
+(function(){try{var S=Storage.prototype.setItem;var l=localStorage.getItem('qg-lang')||localStorage.getItem('batbout-lang')||'ar';if(l==='en'||l==='ar')S.call(localStorage,'batbout-lang',l);Storage.prototype.setItem=function(k,v){if(k==='batbout-lang')S.call(this,'qg-lang',v);return S.apply(this,arguments)}}catch(e){}})();
 (function(){
   var dpr=Math.min(3,Math.max(2,Math.ceil(window.devicePixelRatio||1)));
   var opts=[['SD',1],['HD',2],['HD+',Math.max(3,dpr)]];
