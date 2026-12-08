@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://qies-gaming.github.io/sitemap.xml
