@@ -99,6 +99,19 @@
     .card .ico { font-size: 44px; margin-bottom: 8px; }
     .card .ct { font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 8px; }
     .card .cd { font-size: 14px; color: #94a3b8; line-height: 1.5; }
+
+    /* زر وضع الأجهزة الضعيفة */
+    .lowbtn {
+      width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 10px 16px; font-size: 15px; font-weight: 800; color: #fff; direction: rtl;
+      background: linear-gradient(135deg, #16a34a, #15803d); border: 2px solid #86efac; border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(22,163,74,0.45); pointer-events: auto; cursor: pointer;
+    }
+    .lowbtn.on { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fde68a; box-shadow: 0 6px 18px rgba(245,158,11,0.55); }
+    .lowbtn .lb-s { background: rgba(0,0,0,0.35); padding: 2px 10px; border-radius: 8px; font-size: 13px; }
+    .lowbtn.big { width: 100%; margin-top: 14px; padding: 14px 20px; font-size: 18px; }
+    #low-corner { position: fixed; bottom: 18px; right: 18px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+    #fps-box { font-size: 13px; font-weight: 800; color: #a7f3d0; background: rgba(10,14,23,0.8); padding: 3px 10px; border-radius: 8px; font-family: monospace; direction: ltr; }
   </style>
 </head>
 <body>
@@ -147,9 +160,15 @@
         <div class="key-item"><span>القفز</span> <kbd>Space</kbd></div>
         <div class="key-item"><span>التقاط سلاح</span> <kbd>E</kbd></div>
         <div class="key-item"><span>رمي السلاح</span> <kbd>G</kbd></div>
+        <div class="key-item"><span>وضع الأجهزة الضعيفة</span> <kbd>L</kbd></div>
       </div>
       <button id="start-btn">ابدأ المعركة الآن</button>
+      <button id="low-btn-start" class="lowbtn big"><span class="lb-t">وضع الأجهزة الضعيفة (FPS عالي)</span><span class="lb-s">مطفأ</span></button>
     </div>
+  </div>
+  <div id="low-corner">
+    <div id="fps-box">-- FPS</div>
+    <button id="low-btn-corner" class="lowbtn"><span class="lb-t">وضع الأجهزة الضعيفة (FPS عالي)</span><span class="lb-s">مطفأ</span><kbd style="font-size:12px;background:#1e293b;color:#38bdf8;padding:2px 7px;border-radius:5px;border:1px solid #334155">L</kbd></button>
   </div>
   <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
@@ -187,37 +206,85 @@
       else if (type === 'card') sweep('triangle', 400, 900, 0.3, 0.25);
     }
 
+    // =====================================================
+    // وضع الأجهزة الضعيفة (Low-End PC Mode)
+    // =====================================================
+    let lowMode = false;
+    try { lowMode = localStorage.getItem('sbLowMode') === '1'; } catch (err) {}
+    if (/[?&]low=1/.test(location.search)) lowMode = true;
+
+    function createRenderer() {
+      const r = new THREE.WebGLRenderer({ antialias: !lowMode, alpha: false, stencil: false, powerPreference: 'high-performance' });
+      r.setSize(window.innerWidth, window.innerHeight);
+      r.setPixelRatio(lowMode ? 1 : Math.min(window.devicePixelRatio, 2));
+      r.shadowMap.enabled = !lowMode;
+      r.shadowMap.type = THREE.PCFSoftShadowMap;
+      r.toneMapping = lowMode ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+      r.toneMappingExposure = 1.2;
+      return r;
+    }
+    // خامة قياسية في الوضع العادي، ولامبرت أخف في وضع الأجهزة الضعيفة
+    function matFor(rec) {
+      const p = rec.p;
+      if (lowMode) {
+        if (!rec.lam) {
+          const o = {};
+          if (p.color !== undefined) o.color = p.color;
+          if (p.map) o.map = p.map;
+          if (p.emissive !== undefined) { o.emissive = p.emissive; o.emissiveIntensity = p.emissiveIntensity !== undefined ? p.emissiveIntensity : 1; }
+          if (p.transparent) { o.transparent = true; o.opacity = p.opacity !== undefined ? p.opacity : 1; }
+          rec.lam = new THREE.MeshLambertMaterial(o);
+          rec.lam.userData.rec = rec;
+        }
+        return rec.lam;
+      }
+      if (!rec.std) {
+        const o = Object.assign({}, p);
+        delete o.useEnv;
+        if (p.useEnv) { const e = getEnv(); if (e) o.envMap = e; }
+        rec.std = new THREE.MeshStandardMaterial(o);
+        rec.std.userData.rec = rec;
+      } else if (p.useEnv) {
+        const e = getEnv();
+        if (e && rec.std.envMap !== e) { rec.std.envMap = e; rec.std.needsUpdate = true; }
+      }
+      return rec.std;
+    }
+    function StdMat(p) { return matFor({ p, std: null, lam: null }); }
+    function fxMark(mesh) { mesh.userData.fx = true; if (lowMode) mesh.visible = false; return mesh; }
+
     // --- إعداد المشهد والكاميرا والإضاءة ---
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x06090e);
     scene.fog = new THREE.FogExp2(0x06090e, 0.02);
 
     const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    let renderer = createRenderer();
     document.body.appendChild(renderer.domElement);
 
     // خريطة انعكاس للأرضية والمعادن
-    let envTex = null;
-    try {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    } catch (err) { envTex = null; }
+    let envTex = null, envOwner = null;
+    function getEnv() {
+      if (lowMode) return null;
+      if (envTex && envOwner === renderer) return envTex;
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        envOwner = renderer;
+      } catch (err) { envTex = null; }
+      return envTex;
+    }
 
     // أرضية سيراميك لامعة بانعكاسات
     const floorGeo = new THREE.PlaneGeometry(60, 60);
     const floorTex = createTileTexture();
-    floorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const floorMat = new THREE.MeshStandardMaterial({
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    floorTex.anisotropy = lowMode ? 1 : maxAniso;
+    const floorMat = StdMat({
       map: floorTex,
       roughness: 0.07,
       metalness: 0.55,
-      envMap: envTex,
+      useEnv: true,
       envMapIntensity: 0.9
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -243,8 +310,8 @@
     }
 
     // الجدران المحيطة والسقف
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
-    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x090d16 }));
+    const wallMat = StdMat({ color: 0x111827, roughness: 0.6 });
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), StdMat({ color: 0x090d16 }));
     ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 8;
     scene.add(ceiling);
 
@@ -262,13 +329,16 @@
     });
 
     // إضاءة نيون السوبرماركت
-    scene.add(new THREE.AmbientLight(0x7dd3fc, 0.45));
+    const ambient = new THREE.AmbientLight(0x7dd3fc, 0.45);
+    scene.add(ambient);
+    const gridLights = [];
     for (let x = -16; x <= 16; x += 16) {
       for (let z = -16; z <= 16; z += 16) {
         const light = new THREE.PointLight(0xe0f2fe, 35, 30);
         light.position.set(x, 7.3, z);
         light.castShadow = (Math.abs(x) < 5 || Math.abs(z) < 5);
         scene.add(light);
+        gridLights.push({ l: light, x, z, shadow: light.castShadow });
 
         const lamp = new THREE.Mesh(
           new THREE.BoxGeometry(4, 0.15, 0.5),
@@ -286,17 +356,18 @@
     const shelves = [];
     const items = [];
     const itemColors = [0xef4444, 0x3b82f6, 0x10b981, 0xf59e0b, 0xec4899, 0x8b5cf6];
+    const itemMats = itemColors.map(c => StdMat({ color: c, roughness: 0.4 }));
 
     function createShelfUnit(x, z, length = 10) {
       const group = new THREE.Group();
       group.position.set(x, 0, z);
 
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.4, length), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.3, envMap: envTex, envMapIntensity: 0.6 }));
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.4, length), StdMat({ color: 0x334155, metalness: 0.6, roughness: 0.3, useEnv: true, envMapIntensity: 0.6 }));
       base.position.y = 1.7; base.castShadow = true; base.receiveShadow = true;
       group.add(base);
 
       for (let y = 0.8; y <= 2.6; y += 0.9) {
-        const board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, length), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 }));
+        const board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, length), StdMat({ color: 0x475569, metalness: 0.7 }));
         board.position.y = y; board.castShadow = true;
         group.add(board);
 
@@ -304,12 +375,12 @@
           [-0.75, 0.75].forEach(side => {
             const box = new THREE.Mesh(
               new THREE.BoxGeometry(0.38, 0.48, 0.38),
-              new THREE.MeshStandardMaterial({ color: itemColors[Math.floor(Math.random() * itemColors.length)], roughness: 0.4 })
+              itemMats[Math.floor(Math.random() * itemMats.length)]
             );
             box.position.set(x + side, y + 0.26, z + i);
             box.castShadow = true;
             scene.add(box);
-            items.push({ mesh: box, vel: new THREE.Vector3(), active: false, rotVel: new THREE.Vector3() });
+            items.push({ mesh: box, vel: new THREE.Vector3(), active: false, rotVel: new THREE.Vector3(), low: ((items.length >> 1) & 1) === 1 });
           });
         }
       }
@@ -327,9 +398,9 @@
     function spawnShoppingCart(x, z) {
       const cart = new THREE.Group();
       cart.position.set(x, 0.5, z);
-      const basket = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.8, 1.4), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2, envMap: envTex }));
+      const basket = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.8, 1.4), StdMat({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2, useEnv: true }));
       basket.castShadow = true; cart.add(basket);
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.1), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.1), StdMat({ color: 0xef4444 }));
       handle.position.set(0, 0.4, -0.75); cart.add(handle);
       scene.add(cart);
       carts.push({ mesh: cart, vel: new THREE.Vector3(), rvel: 0, radius: 1.0 });
@@ -350,8 +421,8 @@
 
     function makeWeaponModel(type) {
       const g = new THREE.Group();
-      const mat = (c, r = 0.6, m = 0.1) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-      const metal = (c) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.9, roughness: 0.22, envMap: envTex, envMapIntensity: 0.8 });
+      const mat = (c, r = 0.6, m = 0.1) => StdMat({ color: c, roughness: r, metalness: m });
+      const metal = (c) => StdMat({ color: c, metalness: 0.9, roughness: 0.22, useEnv: true, envMapIntensity: 0.8 });
       const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => {
         const mesh = new THREE.Mesh(geo, m);
         mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz); mesh.castShadow = true; g.add(mesh); return mesh;
@@ -390,12 +461,12 @@
     scene.add(camera);
 
     const sword = new THREE.Group();
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.26, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 }));
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.26, 12), StdMat({ color: 0x1e293b, roughness: 0.8 }));
     sword.add(grip);
-    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.035, 0.06), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.9, roughness: 0.15 }));
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.035, 0.06), StdMat({ color: 0xf59e0b, metalness: 0.9, roughness: 0.15 }));
     guard.position.y = 0.13;
     sword.add(guard);
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.065, 1.15, 0.016), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.1, envMap: envTex, envMapIntensity: 1 }));
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.065, 1.15, 0.016), StdMat({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.1, useEnv: true, envMapIntensity: 1 }));
     blade.position.y = 0.72; blade.castShadow = true;
     sword.add(blade);
     const trail = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 1.1), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide }));
@@ -431,6 +502,7 @@
     const dustGeo = new THREE.IcosahedronGeometry(1, 0);
     const sparkMats = {};
     function spawnSparks(pos, color = 0xfacc15, count = 15, size = 0.06, speed = 8) {
+      if (lowMode) { count = Math.ceil(count / 2); if (sparks.length > 140) return; }
       if (!sparkMats[color]) sparkMats[color] = new THREE.MeshBasicMaterial({ color });
       for (let i = 0; i < count; i++) {
         const p = new THREE.Mesh(sparkGeo, sparkMats[color]);
@@ -445,6 +517,7 @@
       }
     }
     function spawnDust(pos, count = 12, color = 0x9ca3af, spread = 4, size = 0.35, ring = false) {
+      if (lowMode) { count = Math.ceil(count / 2); if (sparks.length > 140) return; }
       for (let i = 0; i < count; i++) {
         const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthWrite: false });
         const p = new THREE.Mesh(dustGeo, mat);
@@ -461,69 +534,157 @@
       }
     }
 
-    // --- شخصيات الأعداء (3D مفصلية مع وجوه وتفاصيل) ---
+    // --- شخصيات الأعداء (3D مفصلية مع وجوه وملابس وأسلحة بالأيدي) ---
+    const GEO = {}, EMAT = {};
+    const bx = (w, h, d) => GEO['b' + w + ',' + h + ',' + d] || (GEO['b' + w + ',' + h + ',' + d] = new THREE.BoxGeometry(w, h, d));
+    const cy = (r1, r2, h, n = 10) => GEO['c' + r1 + ',' + r2 + ',' + h + ',' + n] || (GEO['c' + r1 + ',' + r2 + ',' + h + ',' + n] = new THREE.CylinderGeometry(r1, r2, h, n));
+    const em = (color, r = 0.7, m = 0.05) => EMAT['s' + color + r + m] || (EMAT['s' + color + r + m] = StdMat({ color, roughness: r, metalness: m }));
+    const emb = (color) => EMAT['b' + color] || (EMAT['b' + color] = new THREE.MeshBasicMaterial({ color }));
+
+    // سلاح اليد: يُبنى على المحور +y من المقبض
+    function makeEnemyWeapon(type) {
+      const g = new THREE.Group();
+      const add = (geo, m, x, y, z, rx = 0) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.rotation.x = rx; me.castShadow = true; g.add(me); return me; };
+      if (type === 'sword') {
+        add(cy(0.03, 0.03, 0.24), em(0x111827, 0.8), 0, 0, 0);
+        add(bx(0.28, 0.045, 0.08), em(0xfacc15, 0.25, 0.8), 0, 0.13, 0);
+        add(bx(0.07, 1.05, 0.02), em(0xe5e7eb, 0.2, 0.85), 0, 0.68, 0);
+        add(bx(0.03, 1.0, 0.025), em(0x9ca3af, 0.3, 0.8), 0, 0.68, 0);
+      } else if (type === 'baton') {
+        add(cy(0.04, 0.04, 0.8), em(0x0b0b0f, 0.5), 0, 0.3, 0);
+        add(cy(0.046, 0.046, 0.2), em(0x374151, 0.8), 0, -0.05, 0);
+        add(cy(0.05, 0.05, 0.1), emb(0x38bdf8), 0, 0.74, 0);
+      } else if (type === 'pan') {
+        add(cy(0.025, 0.025, 0.55), em(0x111827, 0.7), 0, 0.2, 0);
+        add(cy(0.24, 0.24, 0.05, 18), em(0x6b7280, 0.3, 0.7), 0, 0.72, 0, Math.PI / 2);
+        add(cy(0.2, 0.2, 0.06, 18), em(0x1f2937, 0.5, 0.4), 0, 0.72, 0, Math.PI / 2);
+      } else if (type === 'bottle') {
+        add(cy(0.085, 0.085, 0.42), em(0x15803d, 0.15, 0.1), 0, 0.22, 0);
+        add(cy(0.035, 0.07, 0.14), em(0x15803d, 0.15, 0.1), 0, 0.5, 0);
+        add(cy(0.032, 0.032, 0.14), em(0x166534, 0.15, 0.1), 0, 0.62, 0);
+        add(cy(0.036, 0.036, 0.04), em(0xfacc15, 0.4, 0.5), 0, 0.7, 0);
+        add(cy(0.087, 0.087, 0.14), em(0xf8fafc, 0.6), 0, 0.2, 0);
+      } else if (type === 'baguette') {
+        add(cy(0.065, 0.065, 0.95, 12), em(0xd4a24c, 0.9), 0, 0.35, 0);
+        for (let i = 0; i < 4; i++) add(bx(0.14, 0.02, 0.03), em(0xa16207, 0.9), 0, 0.05 + i * 0.22, 0.06);
+      } else { // rolling pin
+        add(cy(0.055, 0.055, 0.5, 12), em(0xc2873a, 0.6), 0, 0.3, 0);
+        add(cy(0.028, 0.028, 0.18), em(0x7c4a1e, 0.7), 0, -0.02, 0);
+        add(cy(0.028, 0.028, 0.18), em(0x7c4a1e, 0.7), 0, 0.64, 0);
+      }
+      return g;
+    }
+
     function createEnemyModel(kind) {
       const isGuard = kind === 'guard', isBoss = kind === 'boss';
       const char = new THREE.Group();
       char.rotation.order = 'YXZ';
-      const shirtColor = isBoss ? 0x0f172a : isGuard ? 0x1e3a8a : [0x991b1b, 0x065f46, 0x9a3412, 0x581c87][Math.floor(Math.random()*4)];
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.55 });
-      const clothMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.7 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: isBoss ? 0x020617 : 0x0f172a, roughness: 0.8 });
-      const dark = new THREE.MeshStandardMaterial({ color: 0x0b0b0f, roughness: 0.9 });
-      const put = (geo, m, x, y, z, parent = char) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.castShadow = true; parent.add(me); return me; };
+      const pick = (a) => a[Math.floor(Math.random() * a.length)];
+      const shirtColor = isBoss ? 0x0f172a : isGuard ? 0x1e3a8a : pick([0x991b1b, 0x065f46, 0x9a3412, 0x581c87]);
+      const skinTone = pick([0xfdba74, 0xf5b27a, 0xd99a62, 0xb77a4b]);
+      const skinMat = em(skinTone, 0.55, 0);
+      const skinDark = em(0xc27d4c, 0.6, 0);
+      const clothMat = em(shirtColor, 0.7);
+      const pantsMat = em(isBoss ? 0x020617 : isGuard ? 0x0b1220 : pick([0x0f172a, 0x1e293b, 0x3f3f46]), 0.8);
+      const dark = em(0x0b0b0f, 0.9);
+      const gold = em(0xfacc15, 0.2, 0.9);
+      const hairCol = pick([0x1c1917, 0x78350f, 0xfacc15, 0x9ca3af]);
+      // fx=true: تفصيل صغير يُخفى في وضع الأجهزة الضعيفة
+      const put = (geo, m, x, y, z, parent = char, fx = false) => {
+        const me = new THREE.Mesh(geo, m);
+        me.position.set(x, y, z);
+        me.castShadow = !fx;
+        parent.add(me);
+        if (fx) fxMark(me);
+        return me;
+      };
 
-      const torso = put(new THREE.BoxGeometry(0.65, 0.9, 0.35), clothMat, 0, 1.3, 0);
-      const head = put(new THREE.BoxGeometry(0.38, 0.4, 0.38), skinMat, 0, 1.95, 0);
+      const torso = put(bx(0.65, 0.9, 0.35), clothMat, 0, 1.3, 0);
+      const head = put(bx(0.38, 0.4, 0.38), skinMat, 0, 1.95, 0);
+      put(bx(0.14, 0.1, 0.14), skinDark, 0, 1.77, 0, char, true); // رقبة
 
-      // الوجه: عيون غاضبة، حواجب، فم
-      const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      // الوجه: عيون كبيرة غاضبة، بؤبؤ، حواجب سميكة، أنف، فم بأسنان
+      const white = emb(0xffffff), pupil = emb(0x111111), mouthM = emb(0x7f1d1d);
       [-0.09, 0.09].forEach(ex => {
-        put(new THREE.BoxGeometry(0.1, 0.07, 0.02), white, ex, 1.99, 0.195);
-        put(new THREE.BoxGeometry(0.04, 0.05, 0.02), dark, ex, 1.99, 0.2);
-        const brow = put(new THREE.BoxGeometry(0.13, 0.03, 0.03), dark, ex, 2.07, 0.2);
-        brow.rotation.z = ex < 0 ? -0.45 : 0.45;
+        put(bx(0.11, 0.085, 0.02), white, ex, 1.99, 0.195);
+        put(bx(0.055, 0.07, 0.02), pupil, ex * 0.78, 1.985, 0.205);
+        const brow = put(bx(0.15, 0.045, 0.03), em(hairCol === 0xfacc15 ? 0x78350f : hairCol, 0.9), ex, 2.07, 0.205);
+        brow.rotation.z = ex < 0 ? -0.5 : 0.5;
       });
-      put(new THREE.BoxGeometry(0.15, 0.035, 0.02), new THREE.MeshBasicMaterial({ color: 0x7f1d1d }), 0, 1.86, 0.195);
+      put(bx(0.065, 0.1, 0.07), skinDark, 0, 1.92, 0.21);
+      put(bx(0.17, 0.05, 0.02), mouthM, 0, 1.835, 0.195);
+      put(bx(0.13, 0.02, 0.02), white, 0, 1.848, 0.203, char, true);
+      put(bx(0.05, 0.1, 0.06), skinMat, -0.215, 1.95, 0, char, true);
+      put(bx(0.05, 0.1, 0.06), skinMat, 0.215, 1.95, 0, char, true);
 
-      // تفاصيل الملابس
-      put(new THREE.BoxGeometry(0.67, 0.08, 0.37), dark, 0, 0.88, 0); // حزام
+      // تفاصيل الملابس: حزام بإبزيم
+      put(bx(0.67, 0.08, 0.37), em(0x3b2a1a, 0.6), 0, 0.88, 0);
+      put(bx(0.1, 0.07, 0.02), gold, 0, 0.88, 0.19, char, true);
+
       if (isGuard || isBoss) {
-        // قبعة حارس + شارة
-        const capMat = new THREE.MeshStandardMaterial({ color: isBoss ? 0x111827 : 0x172554, roughness: 0.6 });
-        put(new THREE.BoxGeometry(0.42, 0.12, 0.42), capMat, 0, 2.2, 0);
-        put(new THREE.BoxGeometry(0.42, 0.04, 0.2), capMat, 0, 2.15, 0.27);
-        put(new THREE.BoxGeometry(0.07, 0.07, 0.02), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2 }), 0, 2.22, 0.22);
-        put(new THREE.BoxGeometry(0.1, 0.1, 0.02), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2 }), 0.18, 1.52, 0.18);
+        const capMat = em(isBoss ? 0x111827 : 0x172554, 0.6);
+        put(bx(0.42, 0.12, 0.42), capMat, 0, 2.2, 0);
+        put(bx(0.42, 0.04, 0.2), capMat, 0, 2.15, 0.27);
+        put(bx(0.08, 0.08, 0.02), gold, 0, 2.22, 0.22);
+        put(bx(0.14, 0.03, 0.03), em(0x1c1917, 0.9), 0, 1.89, 0.205, char, true); // شارب
+        // قميص أبيض وربطة عنق
+        put(bx(0.22, 0.72, 0.02), em(0xf8fafc, 0.7), 0, 1.34, 0.18);
+        put(bx(0.07, 0.55, 0.025), em(isBoss ? 0xdc2626 : 0x0b0b0f, 0.6), 0, 1.3, 0.2);
+        // شارة الحارس على الصدر + جهاز لاسلكي
+        put(bx(0.12, 0.13, 0.02), gold, 0.19, 1.52, 0.18);
+        put(bx(0.06, 0.07, 0.025), em(0x1e3a8a, 0.4), 0.19, 1.52, 0.19, char, true);
+        put(bx(0.07, 0.15, 0.06), dark, -0.22, 1.5, 0.19, char, true);
       } else {
-        const hairCols = [0x1c1917, 0x78350f, 0xfacc15, 0x9ca3af];
-        if (Math.random() < 0.5) put(new THREE.BoxGeometry(0.4, 0.1, 0.4), new THREE.MeshStandardMaterial({ color: hairCols[Math.floor(Math.random()*4)], roughness: 0.9 }), 0, 2.17, -0.01);
-        else put(new THREE.BoxGeometry(0.42, 0.14, 0.42), new THREE.MeshStandardMaterial({ color: [0xef4444, 0x22c55e, 0xf97316][Math.floor(Math.random()*3)], roughness: 0.8 }), 0, 2.18, 0);
-        put(new THREE.BoxGeometry(0.14, 0.12, 0.02), new THREE.MeshBasicMaterial({ color: 0xffffff }), -0.18, 1.55, 0.18); // اسم على الصدر
-      }
-      if (isBoss) {
-        put(new THREE.BoxGeometry(0.2, 0.7, 0.02), new THREE.MeshStandardMaterial({ color: 0xf8fafc }), 0, 1.35, 0.18); // قميص أبيض
-        put(new THREE.BoxGeometry(0.07, 0.55, 0.02), new THREE.MeshStandardMaterial({ color: 0xdc2626 }), 0, 1.3, 0.2); // ربطة عنق حمراء
+        // الزبون: شعر أو قبعة + عصابة رأس + مريول
+        if (Math.random() < 0.5) put(bx(0.4, 0.1, 0.4), em(hairCol, 0.9, 0), 0, 2.17, -0.01);
+        else put(bx(0.42, 0.14, 0.42), em(pick([0xef4444, 0x22c55e, 0xf97316]), 0.8, 0), 0, 2.18, 0);
+        let band = Math.random() < 0.6, apron = Math.random() < 0.6;
+        if (!band && !apron) band = true;
+        if (band) {
+          const bc = pick([0xef4444, 0xf8fafc, 0x22c55e, 0xfacc15]);
+          put(bx(0.42, 0.06, 0.42), em(bc, 0.7, 0), 0, 2.11, 0);
+          put(bx(0.09, 0.09, 0.05), em(bc, 0.7, 0), -0.12, 2.1, -0.23);
+        }
+        if (apron) {
+          const ac = pick([0xf8fafc, 0x16a34a, 0xfacc15, 0x0ea5e9]);
+          const am = em(ac, 0.8, 0);
+          put(bx(0.5, 0.64, 0.02), am, 0, 1.2, 0.185);
+          put(bx(0.06, 0.34, 0.02), am, -0.19, 1.6, 0.183);
+          put(bx(0.06, 0.34, 0.02), am, 0.19, 1.6, 0.183);
+          put(bx(0.3, 0.14, 0.025), em(0x0f172a, 0.8, 0), 0, 0.98, 0.2, char, true);
+        } else {
+          put(bx(0.14, 0.12, 0.02), white, -0.18, 1.55, 0.18, char, true); // اسم على الصدر
+        }
       }
 
-      const legL = put(new THREE.BoxGeometry(0.24, 0.85, 0.24), pantsMat, -0.18, 0.45, 0);
-      const legR = put(new THREE.BoxGeometry(0.24, 0.85, 0.24), pantsMat, 0.18, 0.45, 0);
-      put(new THREE.BoxGeometry(0.26, 0.1, 0.34), dark, -0.18, 0.05, 0.04);
-      put(new THREE.BoxGeometry(0.26, 0.1, 0.34), dark, 0.18, 0.05, 0.04);
+      const legL = put(bx(0.24, 0.85, 0.24), pantsMat, -0.18, 0.45, 0);
+      const legR = put(bx(0.24, 0.85, 0.24), pantsMat, 0.18, 0.45, 0);
+      put(bx(0.26, 0.1, 0.34), dark, -0.18, 0.05, 0.04);
+      put(bx(0.26, 0.1, 0.34), dark, 0.18, 0.05, 0.04);
 
-      const armL = put(new THREE.BoxGeometry(0.2, 0.75, 0.2), clothMat, -0.46, 1.3, 0);
+      // الأذرع واليدين
+      const armL = put(bx(0.2, 0.75, 0.2), clothMat, -0.46, 1.3, 0);
+      put(bx(0.17, 0.17, 0.17), skinMat, 0, -0.44, 0, armL);
 
       const armRHolder = new THREE.Group();
       armRHolder.position.set(0.46, 1.6, 0);
-      const armR = put(new THREE.BoxGeometry(0.2, 0.75, 0.2), clothMat, 0, -0.32, 0, armRHolder);
+      put(bx(0.2, 0.75, 0.2), clothMat, 0, -0.32, 0, armRHolder);
+      put(bx(0.17, 0.17, 0.17), skinMat, 0, -0.74, 0, armRHolder);
 
-      const swordMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 });
-      const eSword = put(new THREE.BoxGeometry(isBoss ? 0.09 : 0.05, isBoss ? 1.5 : 0.95, 0.02), swordMat, 0, -0.68, 0.35, armRHolder);
-      eSword.rotation.x = Math.PI / 2;
+      // السلاح بيد اليمنى (ظاهر وبحجم واضح)
+      const wType = isBoss ? 'sword' : isGuard ? 'baton' : pick(['pan', 'bottle', 'baguette', 'pin']);
+      const wp = makeEnemyWeapon(wType);
+      wp.position.set(0, -0.74, 0.05);
+      wp.rotation.x = 1.25;
+      if (isBoss) wp.scale.setScalar(1.35);
+      armRHolder.add(wp);
       if (isBoss) {
         // سيف ثاني بالذراع اليسرى = سيف مزدوج
-        const s2 = put(new THREE.BoxGeometry(0.09, 1.5, 0.02), swordMat, 0, -0.5, 0.4, armL);
-        s2.rotation.x = Math.PI / 2;
+        const s2 = makeEnemyWeapon('sword');
+        s2.position.set(0, -0.44, 0.05);
+        s2.rotation.x = 1.25;
+        s2.scale.setScalar(1.35);
+        armL.add(s2);
         char.scale.setScalar(2.1);
       }
       char.add(armRHolder);
@@ -597,7 +758,7 @@
       const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.03, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.55 }));
       ring.position.y = 0.03; holder.add(ring);
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.35, 3, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
-      beam.position.y = 1.5; holder.add(beam);
+      beam.position.y = 1.5; holder.add(fxMark(beam));
       scene.add(holder);
       pickups.push({ type, group: holder, inner, t: Math.random() * 6 });
     }
@@ -606,11 +767,11 @@
     function createBarrel(x, z) {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.2, 20), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.5, envMap: envTex }));
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.2, 20), StdMat({ color: 0xdc2626, roughness: 0.35, metalness: 0.5, useEnv: true }));
       body.position.y = 0.6; body.castShadow = true; g.add(body);
-      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.465, 0.465, 0.22, 20), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.465, 0.465, 0.22, 20), StdMat({ color: 0xfacc15, roughness: 0.4 }));
       stripe.position.y = 0.6; g.add(stripe);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 0.08, 20), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7, roughness: 0.3 }));
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 0.08, 20), StdMat({ color: 0x111827, metalness: 0.7, roughness: 0.3 }));
       cap.position.y = 1.22; g.add(cap);
       const warn = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
       warn.position.y = 1.32; g.add(warn);
@@ -624,18 +785,18 @@
       const g = new THREE.Group();
       g.position.set(x, 1.3, z);
       if (kind === 'apple') {
-        const a = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x22c55e, emissiveIntensity: 1.4, roughness: 0.3 }));
+        const a = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), StdMat({ color: 0x4ade80, emissive: 0x22c55e, emissiveIntensity: 1.4, roughness: 0.3 }));
         g.add(a);
         const st = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 6), new THREE.MeshBasicMaterial({ color: 0x78350f }));
         st.position.y = 0.3; g.add(st);
       } else {
-        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.46, 16), new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.3, metalness: 0.7, roughness: 0.25 }));
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.46, 16), StdMat({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.3, metalness: 0.7, roughness: 0.25 }));
         g.add(c);
         const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.2, 0.01), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
         bolt.position.z = 0.152; g.add(bolt);
       }
       const halo = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 10), new THREE.MeshBasicMaterial({ color: kind === 'apple' ? 0x4ade80 : 0x22d3ee, transparent: true, opacity: 0.16, depthWrite: false }));
-      g.add(halo);
+      g.add(fxMark(halo));
       scene.add(g);
       heals.push({ group: g, x, z, active: true, t: Math.random() * 6 });
     }
@@ -696,6 +857,7 @@
       enemies.slice().forEach(en => {
         if (hd(en.group.position, pos) < 5.5) {
           en.stun = Math.max(en.stun, en.isBoss ? 1.0 : 2.2);
+          reactHit(en, false);
           en.hp -= 30 * player.dmgMul;
           if (en.hp <= 0) killEnemy(en, en.group.position.clone().sub(pos), 6, 4);
         }
@@ -706,6 +868,14 @@
     // =====================================================
     // الأعداء: موت بفيزياء Ragdoll وبقاء الجثث لثوانٍ
     // =====================================================
+    function reactHit(en, heavy) {
+      if (en.isBoss) { en.lean = Math.max(en.lean, 0.35); return; }
+      en.lean = 1;
+      if (heavy || en.hp < en.maxHp * 0.5 || Math.random() < 0.4) {
+        en.down = true;
+        en.stun = Math.max(en.stun, 2.4 + Math.random() * 1.1);
+      }
+    }
     function killEnemy(en, dir, force = 8, up = 5) {
       const i = enemies.indexOf(en);
       if (i < 0) return;
@@ -736,7 +906,7 @@
         vel: new THREE.Vector3(),
         cooldown: boss ? 2 : Math.random() * 1.5,
         windup: 0, windupT: boss ? 0.7 : 0.45,
-        stun: 0, airVy: 0, cartCd: 0,
+        stun: 0, airVy: 0, cartCd: 0, lean: 0, down: false,
         dmg: boss ? 24 : guard ? 18 : 12,
         r: boss ? 1.6 : 0,
         slamCd: 4 + Math.random() * 2, jump: null, slamWind: 0,
@@ -785,7 +955,7 @@
         dir.normalize();
         en.hp -= 95 * fall * player.dmgMul;
         if (en.isBoss) { en.stun = Math.max(en.stun, 0.3); }
-        else { en.stun = 1.4; en.vel.copy(dir).multiplyScalar(16 * fall + 4); en.airVy = 8 + Math.random() * 5; }
+        else { en.down = false; en.lean = 0; en.stun = 1.4; en.vel.copy(dir).multiplyScalar(16 * fall + 4); en.airVy = 8 + Math.random() * 5; }
         if (en.hp <= 0) killEnemy(en, dir, 15 * fall + 4, 9 + Math.random() * 3);
       });
       if (dp < 4.5) {
@@ -796,6 +966,7 @@
         hurtPlayer(Math.round(22 * (1 - dp / 4.5)) + 6);
       }
       items.forEach(p => {
+        if (lowMode && p.low) return;
         const d = Math.hypot(p.mesh.position.x - pos.x, p.mesh.position.z - pos.z);
         if (d < 7) {
           p.active = true;
@@ -871,6 +1042,7 @@
     });
 
     document.addEventListener('keydown', e => {
+      if (e.code === 'KeyL' && !e.repeat) { setQuality(!lowMode); return; }
       keys[e.code] = true;
       if (upgradeOpen) {
         const n = { Digit1: 0, Digit2: 1, Digit3: 2 }[e.code];
@@ -909,6 +1081,7 @@
       let hitAny = false;
 
       items.forEach(p => {
+        if (lowMode && p.low) return;
         if (p.mesh.position.distanceTo(player.pos) < 3.2) {
           p.active = true;
           p.vel.copy(forward).multiplyScalar(7 + Math.random()*5).add(new THREE.Vector3((Math.random()-0.5)*3, 4, (Math.random()-0.5)*3));
@@ -944,7 +1117,8 @@
           const dmg = W.dmg * (big ? 1.7 : 1) * player.dmgMul;
           const knock = W.knock * (big ? 1.6 : 1) * player.knockMul * (en.isBoss ? 0.1 : 1);
           en.hp -= dmg;
-          en.stun = en.isBoss ? 0.1 : W.stun;
+          en.stun = en.isBoss ? 0.1 : Math.max(en.down ? en.stun : 0, W.stun);
+          reactHit(en, big || W.knock >= 16 || W.dmg >= 60);
           en.vel.copy(forward).multiplyScalar(knock);
           const hp = en.group.position.clone().add(new THREE.Vector3(0, 1.3 * (en.isBoss ? 2 : 1), 0));
           spawnSparks(hp, 0xef4444, 15);
@@ -1010,9 +1184,65 @@
 
     // --- حلقة اللعبة والتحديث ---
     const clock = new THREE.Clock();
+    let fpsFrames = 0, fpsAcc = 0;
+    const fpsEl = $('fps-box');
+
+    function updateLowUI() {
+      ['low-btn-start', 'low-btn-corner'].forEach(id => {
+        const b = $(id);
+        b.classList.toggle('on', lowMode);
+        b.querySelector('.lb-s').textContent = lowMode ? 'مفعّل ✓' : 'مطفأ';
+      });
+    }
+    // يطبق الإعدادات التي لا تحتاج إعادة إنشاء الرندر
+    function applyQuality() {
+      gridLights.forEach(g => {
+        const main = (g.x === 0 && Math.abs(g.z) === 16);
+        if (lowMode) { g.l.visible = main; g.l.castShadow = false; g.l.intensity = 110; g.l.distance = 60; }
+        else { g.l.visible = true; g.l.castShadow = g.shadow; g.l.intensity = 35; g.l.distance = 30; }
+      });
+      ambient.color.set(lowMode ? 0xeaf4ff : 0x7dd3fc);
+      ambient.intensity = lowMode ? 1.0 : 0.45;
+      floorTex.anisotropy = lowMode ? 1 : maxAniso;
+      floorTex.needsUpdate = true;
+      items.forEach(p => {
+        const hide = lowMode && p.low;
+        p.mesh.visible = !hide;
+        if (hide) { p.active = false; }
+      });
+      updateLowUI();
+    }
+    function setQuality(on) {
+      on = !!on;
+      if (on === lowMode) return;
+      let nr;
+      try { lowMode = on; nr = createRenderer(); }
+      catch (err) { lowMode = !on; return; }
+      const old = renderer;
+      renderer = nr;
+      document.body.insertBefore(nr.domElement, document.body.firstChild);
+      try { old.dispose(); old.forceContextLoss(); } catch (err) {}
+      if (old.domElement.parentNode) old.domElement.parentNode.removeChild(old.domElement);
+      try { localStorage.setItem('sbLowMode', lowMode ? '1' : '0'); } catch (err) {}
+      scene.traverse(o => {
+        if (o.isMesh && o.material && o.material.userData && o.material.userData.rec) o.material = matFor(o.material.userData.rec);
+        if (o.userData && o.userData.fx) o.visible = !lowMode;
+      });
+      applyQuality();
+    }
+    // زر الزاوية يختفي فقط وقت ظهور شاشة البدء/الإيقاف (فيها زر كبير بنفس الوظيفة) كي لا يغطي أزرارها
+    const syncCorner = () => { $('low-btn-corner').style.display = overlay.style.display === 'none' ? '' : 'none'; };
+    new MutationObserver(syncCorner).observe(overlay, { attributes: true, attributeFilter: ['style'] });
+    syncCorner();
+    ['low-btn-start', 'low-btn-corner'].forEach(id => {
+      $(id).addEventListener('click', ev => { ev.stopPropagation(); setQuality(!lowMode); $(id).blur(); });
+    });
     function animate() {
       requestAnimationFrame(animate);
-      let dt = Math.min(clock.getDelta(), 0.04);
+      const rawDt = clock.getDelta();
+      let dt = Math.min(rawDt, 0.04);
+      fpsFrames++; fpsAcc += rawDt;
+      if (fpsAcc >= 0.5) { fpsEl.textContent = Math.round(fpsFrames / fpsAcc) + ' FPS'; fpsFrames = 0; fpsAcc = 0; }
 
       if (!gameActive || upgradeOpen || document.pointerLockElement !== document.body) {
         renderer.render(scene, camera);
@@ -1157,7 +1387,8 @@
           if (hd(g, pp) < 1.1 + en.r && pp.y > g.y - 0.3 && pp.y < top) {
             const dir = p.vel.clone().setY(0).normalize();
             en.hp -= W.dmg * 1.5 * player.dmgMul;
-            if (!en.isBoss) { en.stun = Math.max(W.stun, 0.8); en.vel.copy(dir).multiplyScalar(W.knock * 1.2 * player.knockMul); }
+            if (!en.isBoss) { en.stun = Math.max(en.down ? en.stun : 0, W.stun, 0.8); en.vel.copy(dir).multiplyScalar(W.knock * 1.2 * player.knockMul); }
+            reactHit(en, true);
             spawnSparks(pp, 0xfacc15, 16, 0.07, 10);
             spawnDust(pp, 4, 0xa8a29e, 2, 0.3);
             playSound('hit');
@@ -1203,7 +1434,7 @@
         en.group.rotation.y = Math.atan2(toPlayer.x, toPlayer.z);
 
         // الهواء بعد الانفجار
-        const inAir = en.airVy !== 0 || en.group.position.y > 0.02;
+        const inAir = !en.down && (en.airVy !== 0 || en.group.position.y > 0.02);
         if (inAir) {
           en.airVy -= 17 * dt;
           en.group.position.y += en.airVy * dt;
@@ -1245,6 +1476,26 @@
 
         if (en.stun > 0) en.windup = 0;
 
+        // رد فعل جسدي: ميلان للخلف، أو سقوط وبقاء على الأرض ثم قيام
+        if (!inAir) {
+          if (en.down) {
+            const lying = en.stun > 0.55;
+            const k = Math.min(1, dt * (lying ? 14 : 7));
+            en.group.rotation.x += ((lying ? -Math.PI / 2 : 0) - en.group.rotation.x) * k;
+            en.group.position.y += ((lying ? 0.2 : 0) - en.group.position.y) * Math.min(1, dt * 12);
+            if (lying) {
+              en.armL.rotation.x = -1.5; en.armRHolder.rotation.x = -1.7;
+              en.legL.rotation.x = -0.3; en.legR.rotation.x = 0.25;
+            }
+            if (en.stun <= 0) { en.down = false; en.group.rotation.x = 0; en.group.position.y = 0; }
+          } else if (en.lean > 0) {
+            en.lean = Math.max(0, en.lean - dt * 2.6);
+            en.group.rotation.x = -en.lean * 0.75;
+            en.armL.rotation.x = -en.lean * 1.8;
+            en.armRHolder.rotation.x = -en.lean * 1.2;
+          }
+        }
+
         if (en.windup > 0) {
           en.windup -= dt;
           const p = Math.min(1, Math.max(0, 1 - en.windup / en.windupT));
@@ -1272,7 +1523,7 @@
               }
             }
           }
-        } else {
+        } else if (!en.down && en.lean <= 0) {
           en.armRHolder.rotation.x = THREE.MathUtils.lerp(en.armRHolder.rotation.x, 0, dt * 10);
         }
       });
@@ -1349,7 +1600,8 @@
             if (d < 1.5 + en.r && !(en.cartCd > 0)) {
               en.cartCd = 0.6;
               en.hp -= 30 * player.dmgMul;
-              en.stun = en.isBoss ? 0.15 : 0.6;
+              en.stun = en.isBoss ? 0.15 : Math.max(en.down ? en.stun : 0, 0.6);
+              reactHit(en, cs > 8);
               en.vel.copy(c.vel).setY(0).multiplyScalar(en.isBoss ? 0.1 : 0.8);
               spawnSparks(en.group.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xfacc15, 12);
               playSound('hit');
@@ -1430,6 +1682,7 @@
 
     resetWorld();
     equipWeapon('sword');
+    applyQuality();
     animate();
   </script>
 </body>
