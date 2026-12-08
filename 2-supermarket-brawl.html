@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -111,28 +111,105 @@
     .lowbtn .lb-s { background: rgba(0,0,0,0.35); padding: 2px 10px; border-radius: 8px; font-size: 13px; }
     .lowbtn.big { width: 100%; margin-top: 14px; padding: 14px 20px; font-size: 18px; }
     #low-corner { position: fixed; bottom: 18px; right: 18px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+
+    /* Loading screen */
+    #loading { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 35%, #131c2e 0%, #05070c 70%); transition: opacity 0.5s; }
+    #loading.done { opacity: 0; pointer-events: none; }
+    #loading .logo { font-size: clamp(26px, 5vw, 46px); font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 30px rgba(56,189,248,0.6); margin-bottom: 26px; }
+    #loading .logo span { color: #38bdf8; }
+    #loading .spin { width: 54px; height: 54px; border-radius: 50%; border: 4px solid rgba(56,189,248,0.15); border-top-color: #38bdf8; animation: sbspin 0.9s linear infinite; }
+    @keyframes sbspin { to { transform: rotate(360deg); } }
+    #loading .lt { margin-top: 18px; font-size: 14px; color: #64748b; letter-spacing: 4px; font-weight: 700; }
+
+    /* Top bar buttons */
+    #top-bar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 45; display: flex; gap: 8px; }
+    .tbtn { min-width: 42px; width: auto; height: 38px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; color: #e2e8f0; background: rgba(10,14,23,0.8); border: 1px solid rgba(148,163,184,0.35); border-radius: 10px; cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+    .tbtn:hover { border-color: #38bdf8; color: #38bdf8; }
+    #pause-btn { display: none; }
+    body.touch #pause-btn { display: inline-flex; }
+
+    /* Pause menu */
+    #pause { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(3,7,18,0.82); backdrop-filter: blur(6px); padding: 20px; }
+    #pause .p-box { width: min(420px, 92vw); background: rgba(15,23,42,0.75); border: 1px solid rgba(56,189,248,0.25); border-radius: 22px; padding: 30px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    #pause h2 { font-size: 32px; font-weight: 900; margin-bottom: 6px; }
+    #pause .p-best { color: #facc15; font-size: 15px; font-weight: 800; margin-bottom: 20px; min-height: 18px; }
+    #pause button.p-btn { margin-bottom: 12px; }
+    #pause .p-sens { margin: 6px 0 4px; text-align: start; }
+    #pause .p-sens label { display: flex; justify-content: space-between; font-size: 14px; color: #94a3b8; font-weight: 700; margin-bottom: 8px; }
+    #pause .p-sens input { width: 100%; accent-color: #38bdf8; height: 26px; cursor: pointer; }
+
+    /* Best score line */
+    #best-line { color: #facc15; font-size: 15px; font-weight: 800; margin: -8px 0 18px; text-shadow: 0 0 12px rgba(250,204,21,0.4); }
+    #new-record { color: #fde047; font-size: 20px; font-weight: 900; margin: -6px 0 16px; display: none; text-shadow: 0 0 16px rgba(250,204,21,0.7); }
+
+    /* Touch controls */
+    #touch-ui { display: none; }
+    body.touch #touch-ui { display: block; }
+    body.touch .controls-hint { display: none; }
+    canvas { touch-action: none; }
+    #joy-zone { position: fixed; bottom: 90px; left: 26px; width: 130px; height: 130px; border-radius: 50%; background: rgba(148,163,184,0.12); border: 2px solid rgba(148,163,184,0.3); z-index: 22; touch-action: none; }
+    #joy-knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%; background: rgba(56,189,248,0.5); border: 2px solid rgba(56,189,248,0.8); transform: translate(-50%,-50%); }
+    #touch-btns { position: fixed; bottom: 80px; right: 20px; z-index: 22; width: 210px; height: 210px; }
+    .abtn { position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; background: rgba(10,14,23,0.65); border: 2px solid rgba(56,189,248,0.5); touch-action: none; z-index: 22; padding: 0; width: auto; box-shadow: none; }
+    .abtn:active { background: rgba(56,189,248,0.45); transform: none; }
+    #tb-attack { width: 84px; height: 84px; font-size: 34px; bottom: 0; right: 0; }
+    #tb-parry { width: 62px; height: 62px; font-size: 24px; bottom: 8px; right: 96px; }
+    #tb-jump { width: 56px; height: 56px; font-size: 20px; bottom: 88px; right: 8px; }
+    #tb-pick { width: 52px; height: 52px; font-size: 18px; bottom: 82px; right: 100px; }
+    #tb-throw { width: 52px; height: 52px; font-size: 18px; bottom: 148px; right: 64px; }
     #fps-box { font-size: 13px; font-weight: 800; color: #a7f3d0; background: rgba(10,14,23,0.8); padding: 3px 10px; border-radius: 8px; font-family: monospace; direction: ltr; }
   </style>
 </head>
 <body>
 
+  <div id="loading"><div class="logo">SUPERMARKET <span>BRAWL</span> 3D</div><div class="spin"></div><div class="lt">LOADING</div></div>
+  <div id="top-bar">
+    <button class="tbtn" id="lang-btn" title="Language">عربي</button>
+    <button class="tbtn" id="mute-btn" title="Mute">🔊</button>
+    <button class="tbtn" id="fs-btn" title="Fullscreen">⛶</button>
+    <button class="tbtn" id="pause-btn" title="Pause">⏸</button>
+  </div>
+  <div id="pause">
+    <div class="p-box">
+      <h2 data-i18n="paused">Game Paused</h2>
+      <div class="p-best" id="pause-best"></div>
+      <button class="p-btn" id="resume-btn" data-i18n="resume">Resume</button>
+      <button class="p-btn" id="restart-btn" data-i18n="restart">Restart</button>
+      <button id="low-btn-pause" class="lowbtn big"><span class="lb-t" data-i18n="low">Low-End Mode (High FPS)</span><span class="lb-s">OFF</span></button>
+      <div class="p-sens">
+        <label><span data-i18n="sens">Mouse sensitivity</span><span id="sens-val">1.00</span></label>
+        <input type="range" id="sens-slider" min="0.3" max="2.5" step="0.05" value="1">
+      </div>
+    </div>
+  </div>
+  <div id="touch-ui">
+    <div id="joy-zone"><div id="joy-knob"></div></div>
+    <div id="touch-btns">
+      <button class="abtn" id="tb-attack">⚔️</button>
+      <button class="abtn" id="tb-parry">🛡️</button>
+      <button class="abtn" id="tb-jump">⬆️</button>
+      <button class="abtn" id="tb-pick">E</button>
+      <button class="abtn" id="tb-throw">G</button>
+    </div>
+  </div>
+
   <div id="vignette"></div>
   <div id="damage-flash"></div>
-  <div id="boss-bar"><div class="boss-name">👔 مدير السوبرماركت الغاضب</div><div class="boss-bg"><div id="boss-fill"></div></div></div>
-  <div id="weapon-box"><div id="weapon-name">السيف</div><div id="weapon-sub">E التقاط | G رمي</div></div>
+  <div id="boss-bar"><div class="boss-name" data-i18n="bossName">👔 The Angry Store Manager</div><div class="boss-bg"><div id="boss-fill"></div></div></div>
+  <div id="weapon-box"><div id="weapon-name">Steel Sword</div><div id="weapon-sub">E pick up</div></div>
   <div id="pickup-prompt"></div>
-  <div id="upgrade"><h2>خلصت الموجة! اختر ترقية</h2><div class="sub">اضغط على بطاقة أو اضغط 1 / 2 / 3</div><div class="cards" id="cards"></div></div>
+  <div id="upgrade"><h2 data-i18n="upgradeTitle">Wave cleared! Pick an upgrade</h2><div class="sub" data-i18n="upgradeSub">Click a card or press 1 / 2 / 3</div><div class="cards" id="cards"></div></div>
   <div id="hit-indicator"></div>
 
   <div id="hud">
     <div class="top-row">
       <div class="panel hp-panel">
-        <div class="hp-label">صحة الموظف (HP) <span id="shield-val"></span></div>
+        <div class="hp-label"><span data-i18n="hp">Employee HP</span> <span id="shield-val"></span></div>
         <div class="hp-bar-bg"><div id="hp-fill"></div></div>
       </div>
       <div class="panel stats-panel">
-        <div>الموجة: <span id="wave-val">1</span></div>
-        <div>النقاط: <span id="score-val">0</span></div>
+        <div><span data-i18n="wave">Wave</span>: <span id="wave-val">1</span></div>
+        <div><span data-i18n="score">Score</span>: <span id="score-val">0</span></div>
       </div>
     </div>
     
@@ -140,35 +217,37 @@
     
     <div id="combo-box">
       <div class="combo-num" id="combo-num">x3</div>
-      <div class="combo-lbl">ضربات متتالية</div>
+      <div class="combo-lbl" data-i18n="comboLbl">Combo hits</div>
     </div>
 
-    <div class="controls-hint">
-      كليك يسار: ضربة | كليك يمين: صد | E: التقاط سلاح | G: رمي السلاح | WASD: حركة | مسافة: قفز
+    <div class="controls-hint" data-i18n="hint">
+      LMB: attack | RMB: block | E: pick up | G: throw | WASD: move | Space: jump | ESC: pause
     </div>
   </div>
 
   <div id="overlay">
     <div class="overlay-content">
       <h1 id="overlay-title">SUPERMARKET BRAWL 3D</h1>
-      <p id="overlay-desc">دافع عن ممرات السوبرماركت ضد حشود المتسوقين وحراس الأمن الغاضبين باستخدام سيفك الفولاذي الثقيل!</p>
+      <p id="overlay-desc" data-i18n="desc">Defend the supermarket aisles against waves of angry shoppers and security guards with your heavy steel sword!</p>
+      <div id="best-line"></div>
+      <div id="new-record" data-i18n="newBest">🏆 New record!</div>
       <div class="key-grid">
-        <div class="key-item"><span>الحركة</span> <kbd>W A S D</kbd></div>
-        <div class="key-item"><span>النظر</span> <kbd>الماوس</kbd></div>
-        <div class="key-item"><span>ضربة سيف</span> <kbd>كليك يسار</kbd></div>
-        <div class="key-item"><span>صد الضربات</span> <kbd>كليك يمين</kbd></div>
-        <div class="key-item"><span>القفز</span> <kbd>Space</kbd></div>
-        <div class="key-item"><span>التقاط سلاح</span> <kbd>E</kbd></div>
-        <div class="key-item"><span>رمي السلاح</span> <kbd>G</kbd></div>
-        <div class="key-item"><span>وضع الأجهزة الضعيفة</span> <kbd>L</kbd></div>
+        <div class="key-item"><span data-i18n="k_move">Move</span> <kbd>W A S D</kbd></div>
+        <div class="key-item"><span data-i18n="k_look">Look</span> <kbd>Mouse</kbd></div>
+        <div class="key-item"><span data-i18n="k_attack">Sword attack</span> <kbd>LMB</kbd></div>
+        <div class="key-item"><span data-i18n="k_block">Block</span> <kbd>RMB</kbd></div>
+        <div class="key-item"><span data-i18n="k_jump">Jump</span> <kbd>Space</kbd></div>
+        <div class="key-item"><span data-i18n="k_pickup">Pick up weapon</span> <kbd>E</kbd></div>
+        <div class="key-item"><span data-i18n="k_throw">Throw weapon</span> <kbd>G</kbd></div>
+        <div class="key-item"><span data-i18n="k_low">Low-End Mode</span> <kbd>L</kbd></div>
       </div>
-      <button id="start-btn">ابدأ المعركة الآن</button>
-      <button id="low-btn-start" class="lowbtn big"><span class="lb-t">وضع الأجهزة الضعيفة (FPS عالي)</span><span class="lb-s">مطفأ</span></button>
+      <button id="start-btn" data-i18n="start">START THE BRAWL</button>
+      <button id="low-btn-start" class="lowbtn big"><span class="lb-t" data-i18n="low">Low-End Mode (High FPS)</span><span class="lb-s">OFF</span></button>
     </div>
   </div>
   <div id="low-corner">
     <div id="fps-box">-- FPS</div>
-    <button id="low-btn-corner" class="lowbtn"><span class="lb-t">وضع الأجهزة الضعيفة (FPS عالي)</span><span class="lb-s">مطفأ</span><kbd style="font-size:12px;background:#1e293b;color:#38bdf8;padding:2px 7px;border-radius:5px;border:1px solid #334155">L</kbd></button>
+    <button id="low-btn-corner" class="lowbtn"><span class="lb-t" data-i18n="low">Low-End Mode (High FPS)</span><span class="lb-s">OFF</span><kbd style="font-size:12px;background:#1e293b;color:#38bdf8;padding:2px 7px;border-radius:5px;border:1px solid #334155">L</kbd></button>
   </div>
   <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
@@ -178,9 +257,90 @@
     import * as THREE from 'three';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+    // =====================================================
+    // الترجمة والإعدادات (i18n + persisted settings)
+    // =====================================================
+    const I18N = {
+      en: {
+        desc: 'Defend the supermarket aisles against waves of angry shoppers and security guards with your heavy steel sword!',
+        start: 'START THE BRAWL', resume: 'RESUME', restart: 'RESTART', playAgain: 'PLAY AGAIN',
+        paused: 'Game Paused', gameover: 'Game Over!', newBest: '🏆 New record!',
+        gameoverDesc: (w, s) => `You reached wave ${w} and scored ${s} points. Try again!`,
+        best: (sc, w) => `🏆 Best: ${sc} points · wave ${w}`,
+        hp: 'Employee HP', wave: 'Wave', score: 'Score',
+        hint: 'LMB: attack | RMB: block | E: pick up | G: throw | WASD: move | Space: jump | ESC: pause',
+        bossName: '👔 The Angry Store Manager',
+        upgradeTitle: 'Wave cleared! Pick an upgrade', upgradeSub: 'Click a card or press 1 / 2 / 3',
+        low: 'Low-End Mode (High FPS)', on: 'ON ✓', off: 'OFF', sens: 'Mouse sensitivity',
+        k_move: 'Move', k_look: 'Look', k_attack: 'Sword attack', k_block: 'Block',
+        k_jump: 'Jump', k_pickup: 'Pick up weapon', k_throw: 'Throw weapon', k_low: 'Low-End Mode', comboLbl: 'Combo hits',
+        w_sword: 'Steel Sword', wi_sword: 'Balanced',
+        w_hammer: 'Heavy Hammer', wi_hammer: 'High damage, slow',
+        w_axe: 'Fire Axe', wi_axe: 'Strong damage, long reach',
+        w_bat: 'Baseball Bat', wi_bat: 'Fast, big knockback',
+        w_ext: 'Fire Extinguisher', wi_ext: 'Stuns enemies; throw for a freeze cloud',
+        wsub_sword: 'E pick up weapon', wsub_other: 'G throw | E swap',
+        shield: n => `+ Shield ${n}`,
+        bossDown: '👔 Manager down! +1000', points: '+100 points!',
+        bossArrive: '⚠️ The Manager has arrived!', waveN: n => `Wave ${n}!`,
+        boom: '💥 Boom!', slam: '💢 Boss slam!', extCloud: '❄️ Extinguisher cloud!',
+        healUp: '💚 +25 HP', bossJump: '⚠️ The boss is jumping!',
+        parry: 'Perfect parry! +50', hitMark: '🎯 Hit!',
+        u1t: 'Faster Swings', u1d: 'Weapon swing speed +20%',
+        u2t: 'Bigger Knockback', u2d: 'Push enemies and objects +30%',
+        u3t: 'More Damage', u3d: 'Every hit and throw +15% damage',
+        u4t: 'Heal & Shield', u4d: 'Full HP + 30 extra shield',
+        u5t: 'Stronger Heart', u5d: 'Max HP +20, refilled',
+        u6t: 'Light Feet', u6d: 'Move speed +12%'
+      },
+      ar: {
+        desc: 'دافع عن ممرات السوبرماركت ضد حشود المتسوقين وحراس الأمن الغاضبين باستخدام سيفك الفولاذي الثقيل!',
+        start: 'ابدأ المعركة الآن', resume: 'متابعة المعركة', restart: 'إعادة البدء', playAgain: 'العب من جديد',
+        paused: 'اللعبة متوقفة', gameover: 'انتهت المعركة!', newBest: '🏆 رقم قياسي جديد!',
+        gameoverDesc: (w, s) => `وصلت للموجة ${w} وجمعت ${s} نقطة. جرب مرة ثانية!`,
+        best: (sc, w) => `🏆 الأفضل: ${sc} نقطة · الموجة ${w}`,
+        hp: 'صحة الموظف (HP)', wave: 'الموجة', score: 'النقاط',
+        hint: 'كليك يسار: ضربة | كليك يمين: صد | E: التقاط سلاح | G: رمي السلاح | WASD: حركة | مسافة: قفز | ESC: إيقاف',
+        bossName: '👔 مدير السوبرماركت الغاضب',
+        upgradeTitle: 'خلصت الموجة! اختر ترقية', upgradeSub: 'اضغط على بطاقة أو اضغط 1 / 2 / 3',
+        low: 'وضع الأجهزة الضعيفة (FPS عالي)', on: 'مفعّل ✓', off: 'مطفأ', sens: 'حساسية الماوس',
+        k_move: 'الحركة', k_look: 'النظر', k_attack: 'ضربة سيف', k_block: 'صد الضربات',
+        k_jump: 'القفز', k_pickup: 'التقاط سلاح', k_throw: 'رمي السلاح', k_low: 'وضع الأجهزة الضعيفة', comboLbl: 'ضربات متتالية',
+        w_sword: 'السيف الفولاذي', wi_sword: 'متوازن',
+        w_hammer: 'المطرقة الثقيلة', wi_hammer: 'ضرر عالي، بطيئة',
+        w_axe: 'فأس الإطفاء', wi_axe: 'ضرر قوي ومدى طويل',
+        w_bat: 'مضرب البيسبول', wi_bat: 'سريع ودفع قوي',
+        w_ext: 'مطفأة الحريق', wi_ext: 'تشل الأعداء، ارمها لسحابة مجمدة',
+        wsub_sword: 'E التقاط سلاح', wsub_other: 'G رمي السلاح | E تبديل',
+        shield: n => `+ درع ${n}`,
+        bossDown: '👔 سقط المدير! +1000', points: '+100 نقطة!',
+        bossArrive: '⚠️ المدير وصل!', waveN: n => `الموجة ${n}!`,
+        boom: '💥 انفجار!', slam: '💢 ضربة الزعيم!', extCloud: '❄️ سحابة مطفأة!',
+        healUp: '💚 +25 صحة', bossJump: '⚠️ الزعيم بيقفز!',
+        parry: 'صد ممتاز! +50', hitMark: '🎯 إصابة!',
+        u1t: 'ضربات أسرع', u1d: 'سرعة تلويح السلاح +20%',
+        u2t: 'قوة دفع أكبر', u2d: 'دفع الأعداء والأشياء +30%',
+        u3t: 'ضرر أعلى', u3d: 'كل ضربة ورمية +15% ضرر',
+        u4t: 'شفاء ودرع', u4d: 'صحة كاملة + درع إضافي 30',
+        u5t: 'قلب أقوى', u5d: 'أقصى صحة +20 مع تعبئتها',
+        u6t: 'أقدام خفيفة', u6d: 'سرعة الحركة +12%'
+      }
+    };
+    let lang = 'en';
+    try { lang = localStorage.getItem('sbLang') || 'en'; } catch (err) {}
+    const t = (k, ...a) => { const v = (I18N[lang] && I18N[lang][k]) !== undefined ? I18N[lang][k] : I18N.en[k]; return typeof v === 'function' ? v(...a) : v; };
+    let muted = false;
+    try { muted = localStorage.getItem('sbMute') === '1'; } catch (err) {}
+    let sens = 1;
+    try { const s = parseFloat(localStorage.getItem('sbSens')); if (s >= 0.3 && s <= 2.5) sens = s; } catch (err) {}
+    let best = { score: 0, wave: 0 };
+    try { const b = JSON.parse(localStorage.getItem('sbBest') || 'null'); if (b && typeof b.score === 'number') best = b; } catch (err) {}
+    function saveBest() { try { localStorage.setItem('sbBest', JSON.stringify(best)); } catch (err) {} }
+
     // --- أصوات اللعبة عبر Web Audio API ---
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playSound(type) {
+      if (muted) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -411,11 +571,11 @@
     // الأسلحة: مواصفات + نماذج 3D
     // =====================================================
     const WEAPONS = {
-      sword:  { name: 'السيف الفولاذي',   dmg: 35, dur: 0.35, knock: 9,  range: 3.5, stun: 0.45, info: 'متوازن' },
-      hammer: { name: 'المطرقة الثقيلة', dmg: 85, dur: 0.75, knock: 18, range: 3.3, stun: 0.8,  info: 'ضرر عالي، بطيئة' },
-      axe:    { name: 'فأس الإطفاء',      dmg: 62, dur: 0.52, knock: 12, range: 3.6, stun: 0.6,  info: 'ضرر قوي ومدى طويل' },
-      bat:    { name: 'مضرب البيسبول',   dmg: 42, dur: 0.28, knock: 16, range: 3.4, stun: 0.5,  info: 'سريع ودفع قوي' },
-      ext:    { name: 'مطفأة الحريق',     dmg: 22, dur: 0.32, knock: 7,  range: 3.0, stun: 1.2,  info: 'تشل الأعداء، ارمها لسحابة مجمدة' }
+      sword:  { nameK: 'w_sword',  dmg: 35, dur: 0.35, knock: 9,  range: 3.5, stun: 0.45, infoK: 'wi_sword' },
+      hammer: { nameK: 'w_hammer', dmg: 85, dur: 0.75, knock: 18, range: 3.3, stun: 0.8,  infoK: 'wi_hammer' },
+      axe:    { nameK: 'w_axe',    dmg: 62, dur: 0.52, knock: 12, range: 3.6, stun: 0.6,  infoK: 'wi_axe' },
+      bat:    { nameK: 'w_bat',    dmg: 42, dur: 0.28, knock: 16, range: 3.4, stun: 0.5,  infoK: 'wi_bat' },
+      ext:    { nameK: 'w_ext',    dmg: 22, dur: 0.32, knock: 7,  range: 3.0, stun: 1.2,  infoK: 'wi_ext' }
     };
     const PICKUP_TYPES = ['hammer', 'axe', 'bat', 'ext'];
 
@@ -492,8 +652,8 @@
       heldMesh.position.copy(sword.position);
       heldMesh.rotation.copy(sword.rotation);
       const w = WEAPONS[type];
-      document.getElementById('weapon-name').textContent = w.name;
-      document.getElementById('weapon-sub').textContent = (type === 'sword' ? 'E التقاط سلاح' : 'G رمي السلاح | E تبديل') + ' | ' + w.info;
+      document.getElementById('weapon-name').textContent = t(w.nameK);
+      document.getElementById('weapon-sub').textContent = t(type === 'sword' ? 'wsub_sword' : 'wsub_other') + ' | ' + t(w.infoK);
     }
 
     // --- نظام الجزيئات: شرار، غبار، نار ---
@@ -538,6 +698,8 @@
     const GEO = {}, EMAT = {};
     const bx = (w, h, d) => GEO['b' + w + ',' + h + ',' + d] || (GEO['b' + w + ',' + h + ',' + d] = new THREE.BoxGeometry(w, h, d));
     const cy = (r1, r2, h, n = 10) => GEO['c' + r1 + ',' + r2 + ',' + h + ',' + n] || (GEO['c' + r1 + ',' + r2 + ',' + h + ',' + n] = new THREE.CylinderGeometry(r1, r2, h, n));
+    const cp = (r, l) => GEO['p' + r + ',' + l] || (GEO['p' + r + ',' + l] = new THREE.CapsuleGeometry(r, l, 4, 10));
+    const sp = (r) => GEO['s' + r] || (GEO['s' + r] = new THREE.SphereGeometry(r, 14, 12));
     const em = (color, r = 0.7, m = 0.05) => EMAT['s' + color + r + m] || (EMAT['s' + color + r + m] = StdMat({ color, roughness: r, metalness: m }));
     const emb = (color) => EMAT['b' + color] || (EMAT['b' + color] = new THREE.MeshBasicMaterial({ color }));
 
@@ -589,7 +751,6 @@
       const dark = em(0x0b0b0f, 0.9);
       const gold = em(0xfacc15, 0.2, 0.9);
       const hairCol = pick([0x1c1917, 0x78350f, 0xfacc15, 0x9ca3af]);
-      // fx=true: تفصيل صغير يُخفى في وضع الأجهزة الضعيفة
       const put = (geo, m, x, y, z, parent = char, fx = false) => {
         const me = new THREE.Mesh(geo, m);
         me.position.set(x, y, z);
@@ -599,97 +760,108 @@
         return me;
       };
 
-      const torso = put(bx(0.65, 0.9, 0.35), clothMat, 0, 1.3, 0);
-      const head = put(bx(0.38, 0.4, 0.38), skinMat, 0, 1.95, 0);
-      put(bx(0.14, 0.1, 0.14), skinDark, 0, 1.77, 0, char, true); // رقبة
+      // الحوض والجذع: خصر ضيق وكتفان عريضان
+      const hips = new THREE.Group(); hips.position.y = 1.0; char.add(hips);
+      const pelvis = put(sp(0.24), pantsMat, 0, 0, 0, hips);
+      pelvis.scale.set(1.05, 0.75, 0.8);
+      const torso = new THREE.Group(); torso.position.y = 0.1; hips.add(torso);
+      put(cp(0.17, 0.16), clothMat, 0, 0.14, 0, torso); // خصر
+      const chest = put(cp(0.21, 0.22), clothMat, 0, 0.42, 0, torso);
+      chest.scale.set(1.35, 1, 0.85); // صدر أعرض
+      const shoulders = put(cp(0.1, 0.46), clothMat, 0, 0.58, 0, torso);
+      shoulders.rotation.z = Math.PI / 2; // خط الكتفين
+      put(cy(0.07, 0.08, 0.12), skinMat, 0, 0.68, 0, torso); // رقبة
 
-      // الوجه: عيون كبيرة غاضبة، بؤبؤ، حواجب سميكة، أنف، فم بأسنان
+      // رأس بيضاوي + وجه غاضب
+      const headG = new THREE.Group(); headG.position.y = 0.88; torso.add(headG);
+      const head = put(sp(0.21), skinMat, 0, 0.05, 0, headG);
+      head.scale.set(0.92, 1.15, 0.98);
       const white = emb(0xffffff), pupil = emb(0x111111), mouthM = emb(0x7f1d1d);
-      [-0.09, 0.09].forEach(ex => {
-        put(bx(0.11, 0.085, 0.02), white, ex, 1.99, 0.195);
-        put(bx(0.055, 0.07, 0.02), pupil, ex * 0.78, 1.985, 0.205);
-        const brow = put(bx(0.15, 0.045, 0.03), em(hairCol === 0xfacc15 ? 0x78350f : hairCol, 0.9), ex, 2.07, 0.205);
-        brow.rotation.z = ex < 0 ? -0.5 : 0.5;
+      [-0.085, 0.085].forEach(ex => {
+        put(bx(0.09, 0.07, 0.02), white, ex, 0.09, 0.175, headG);
+        put(bx(0.045, 0.055, 0.02), pupil, ex * 0.8, 0.085, 0.185, headG);
+        const brow = put(bx(0.12, 0.035, 0.025), em(hairCol === 0xfacc15 ? 0x78350f : hairCol, 0.9), ex, 0.155, 0.185, headG);
+        brow.rotation.z = ex < 0 ? -0.45 : 0.45;
       });
-      put(bx(0.065, 0.1, 0.07), skinDark, 0, 1.92, 0.21);
-      put(bx(0.17, 0.05, 0.02), mouthM, 0, 1.835, 0.195);
-      put(bx(0.13, 0.02, 0.02), white, 0, 1.848, 0.203, char, true);
-      put(bx(0.05, 0.1, 0.06), skinMat, -0.215, 1.95, 0, char, true);
-      put(bx(0.05, 0.1, 0.06), skinMat, 0.215, 1.95, 0, char, true);
-
-      // تفاصيل الملابس: حزام بإبزيم
-      put(bx(0.67, 0.08, 0.37), em(0x3b2a1a, 0.6), 0, 0.88, 0);
-      put(bx(0.1, 0.07, 0.02), gold, 0, 0.88, 0.19, char, true);
+      put(bx(0.055, 0.09, 0.06), skinDark, 0, 0.02, 0.2, headG); // أنف
+      put(bx(0.14, 0.04, 0.02), mouthM, 0, -0.08, 0.185, headG, true); // فم
 
       if (isGuard || isBoss) {
         const capMat = em(isBoss ? 0x111827 : 0x172554, 0.6);
-        put(bx(0.42, 0.12, 0.42), capMat, 0, 2.2, 0);
-        put(bx(0.42, 0.04, 0.2), capMat, 0, 2.15, 0.27);
-        put(bx(0.08, 0.08, 0.02), gold, 0, 2.22, 0.22);
-        put(bx(0.14, 0.03, 0.03), em(0x1c1917, 0.9), 0, 1.89, 0.205, char, true); // شارب
-        // قميص أبيض وربطة عنق
-        put(bx(0.22, 0.72, 0.02), em(0xf8fafc, 0.7), 0, 1.34, 0.18);
-        put(bx(0.07, 0.55, 0.025), em(isBoss ? 0xdc2626 : 0x0b0b0f, 0.6), 0, 1.3, 0.2);
-        // شارة الحارس على الصدر + جهاز لاسلكي
-        put(bx(0.12, 0.13, 0.02), gold, 0.19, 1.52, 0.18);
-        put(bx(0.06, 0.07, 0.025), em(0x1e3a8a, 0.4), 0.19, 1.52, 0.19, char, true);
-        put(bx(0.07, 0.15, 0.06), dark, -0.22, 1.5, 0.19, char, true);
+        put(cy(0.21, 0.22, 0.12), capMat, 0, 0.27, 0, headG); // قبعة الحارس
+        put(bx(0.3, 0.03, 0.14), capMat, 0, 0.225, 0.22, headG);
+        put(bx(0.07, 0.07, 0.02), gold, 0, 0.28, 0.21, headG);
+        put(bx(0.13, 0.025, 0.025), em(0x1c1917, 0.9), 0, -0.02, 0.195, headG, true); // شارب
+        put(bx(0.2, 0.5, 0.02), em(0xf8fafc, 0.7), 0, 0.32, 0.2, torso, true); // قميص أبيض
+        put(bx(0.07, 0.42, 0.025), em(isBoss ? 0xdc2626 : 0x0b0b0f, 0.6), 0, 0.3, 0.22, torso); // ربطة عنق
+        put(bx(0.1, 0.11, 0.02), gold, 0.16, 0.44, 0.19, torso); // شارة ذهبية
+        put(bx(0.05, 0.06, 0.02), em(0x1e3a8a, 0.4), 0.16, 0.44, 0.2, torso, true);
       } else {
-        // الزبون: شعر أو قبعة + عصابة رأس + مريول
-        if (Math.random() < 0.5) put(bx(0.4, 0.1, 0.4), em(hairCol, 0.9, 0), 0, 2.17, -0.01);
-        else put(bx(0.42, 0.14, 0.42), em(pick([0xef4444, 0x22c55e, 0xf97316]), 0.8, 0), 0, 2.18, 0);
-        let band = Math.random() < 0.6, apron = Math.random() < 0.6;
-        if (!band && !apron) band = true;
-        if (band) {
-          const bc = pick([0xef4444, 0xf8fafc, 0x22c55e, 0xfacc15]);
-          put(bx(0.42, 0.06, 0.42), em(bc, 0.7, 0), 0, 2.11, 0);
-          put(bx(0.09, 0.09, 0.05), em(bc, 0.7, 0), -0.12, 2.1, -0.23);
-        }
-        if (apron) {
-          const ac = pick([0xf8fafc, 0x16a34a, 0xfacc15, 0x0ea5e9]);
-          const am = em(ac, 0.8, 0);
-          put(bx(0.5, 0.64, 0.02), am, 0, 1.2, 0.185);
-          put(bx(0.06, 0.34, 0.02), am, -0.19, 1.6, 0.183);
-          put(bx(0.06, 0.34, 0.02), am, 0.19, 1.6, 0.183);
-          put(bx(0.3, 0.14, 0.025), em(0x0f172a, 0.8, 0), 0, 0.98, 0.2, char, true);
-        } else {
-          put(bx(0.14, 0.12, 0.02), white, -0.18, 1.55, 0.18, char, true); // اسم على الصدر
+        // شعر 3D للزبائن
+        const hair = put(sp(0.225), em(hairCol, 0.9, 0), 0, 0.14, -0.02, headG);
+        hair.scale.set(0.95, 0.75, 0.95);
+        put(bx(0.1, 0.08, 0.06), em(hairCol, 0.9, 0), 0, 0.1, 0.2, headG, true); // غرة
+        if (Math.random() < 0.5) { // مريول
+          const am = em(pick([0xf8fafc, 0x16a34a, 0xfacc15, 0x0ea5e9]), 0.8, 0);
+          put(bx(0.4, 0.45, 0.02), am, 0, 0.28, 0.19, torso, true);
+          put(bx(0.05, 0.22, 0.02), am, -0.15, 0.52, 0.185, torso, true);
+          put(bx(0.05, 0.22, 0.02), am, 0.15, 0.52, 0.185, torso, true);
         }
       }
 
-      const legL = put(bx(0.24, 0.85, 0.24), pantsMat, -0.18, 0.45, 0);
-      const legR = put(bx(0.24, 0.85, 0.24), pantsMat, 0.18, 0.45, 0);
-      put(bx(0.26, 0.1, 0.34), dark, -0.18, 0.05, 0.04);
-      put(bx(0.26, 0.1, 0.34), dark, 0.18, 0.05, 0.04);
+      // ذراع بمفصل كوع ويد تمسك السلاح
+      function makeArm(side) {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(0.36 * side, 0.56, 0);
+        torso.add(shoulder);
+        put(cp(0.075, 0.2), clothMat, 0, -0.16, 0, shoulder);
+        const elbow = new THREE.Group();
+        elbow.position.y = -0.32;
+        shoulder.add(elbow);
+        put(sp(0.08), clothMat, 0, 0, 0, elbow, true); // كوع
+        put(cp(0.065, 0.18), skinMat, 0, -0.15, 0, elbow);
+        const hand = new THREE.Group();
+        hand.position.y = -0.32;
+        elbow.add(hand);
+        put(sp(0.085), skinMat, 0, 0, 0, hand);
+        return { shoulder, elbow, hand };
+      }
+      const armL = makeArm(-1), armR = makeArm(1);
+      armL.elbow.rotation.x = -0.15; armR.elbow.rotation.x = -0.35;
 
-      // الأذرع واليدين
-      const armL = put(bx(0.2, 0.75, 0.2), clothMat, -0.46, 1.3, 0);
-      put(bx(0.17, 0.17, 0.17), skinMat, 0, -0.44, 0, armL);
-
-      const armRHolder = new THREE.Group();
-      armRHolder.position.set(0.46, 1.6, 0);
-      put(bx(0.2, 0.75, 0.2), clothMat, 0, -0.32, 0, armRHolder);
-      put(bx(0.17, 0.17, 0.17), skinMat, 0, -0.74, 0, armRHolder);
-
-      // السلاح بيد اليمنى (ظاهر وبحجم واضح)
+      // السلاح بيد اليمنى
       const wType = isBoss ? 'sword' : isGuard ? 'baton' : pick(['pan', 'bottle', 'baguette', 'pin']);
       const wp = makeEnemyWeapon(wType);
-      wp.position.set(0, -0.74, 0.05);
-      wp.rotation.x = 1.25;
+      wp.position.set(0, -0.02, 0.04);
+      wp.rotation.x = 1.35;
       if (isBoss) wp.scale.setScalar(1.35);
-      armRHolder.add(wp);
+      armR.hand.add(wp);
       if (isBoss) {
-        // سيف ثاني بالذراع اليسرى = سيف مزدوج
         const s2 = makeEnemyWeapon('sword');
-        s2.position.set(0, -0.44, 0.05);
-        s2.rotation.x = 1.25;
+        s2.position.set(0, -0.02, 0.04);
+        s2.rotation.x = 1.35;
         s2.scale.setScalar(1.35);
-        armL.add(s2);
+        armL.hand.add(s2);
         char.scale.setScalar(2.1);
       }
-      char.add(armRHolder);
 
-      return { group: char, legL, legR, armL, armRHolder, isGuard, isBoss };
+      // ساق بمفصل ركبة وحذاء
+      function makeLeg(side) {
+        const hip = new THREE.Group();
+        hip.position.set(0.15 * side, -0.08, 0);
+        hips.add(hip);
+        put(cp(0.095, 0.24), pantsMat, 0, -0.18, 0, hip);
+        const knee = new THREE.Group();
+        knee.position.y = -0.4;
+        hip.add(knee);
+        put(sp(0.09), pantsMat, 0, 0, 0, knee, true); // ركبة
+        put(cp(0.08, 0.22), pantsMat, 0, -0.17, 0, knee);
+        put(bx(0.15, 0.09, 0.3), dark, 0, -0.4, 0.05, knee); // حذاء
+        return { hip, knee };
+      }
+      const legL = makeLeg(-1), legR = makeLeg(1);
+
+      return { group: char, torso, legL: legL.hip, legR: legR.hip, kneeL: legL.knee, kneeR: legR.knee, armL: armL.shoulder, armRHolder: armR.shoulder, elbowL: armL.elbow, elbowR: armR.elbow, isGuard, isBoss };
     }
 
     // --- حالة اللعبة واللاعب ---
@@ -719,9 +891,16 @@
     const $ = (id) => document.getElementById(id);
     function updateHud() {
       $('hp-fill').style.width = (player.hp / player.maxHp * 100) + '%';
-      $('shield-val').textContent = player.shield > 0 ? `+ درع ${Math.ceil(player.shield)}` : '';
+      $('shield-val').textContent = player.shield > 0 ? t('shield', Math.ceil(player.shield)) : '';
       $('wave-val').textContent = wave;
       $('score-val').textContent = score;
+      if (score > best.score) { best.score = score; saveBest(); }
+      if (wave > best.wave) { best.wave = wave; saveBest(); }
+    }
+    function updateBestLine() {
+      const txt = best.score > 0 ? t('best', best.score, best.wave) : '';
+      $('best-line').textContent = txt;
+      $('pause-best').textContent = txt;
     }
     function showIndicator(text) {
       const el = $('hit-indicator');
@@ -814,7 +993,7 @@
     // التقاط وتبديل الأسلحة (E)
     let nearPickup = null;
     function tryPickup() {
-      if (!gameActive || upgradeOpen || !nearPickup) return;
+      if (!gameActive || upgradeOpen || paused || !nearPickup) return;
       const pk = nearPickup;
       const old = heldType;
       const idx = pickups.indexOf(pk);
@@ -826,13 +1005,13 @@
       }
       equipWeapon(pk.type);
       playSound('pickup');
-      showIndicator('🔧 ' + WEAPONS[pk.type].name);
+      showIndicator('🔧 ' + t(WEAPONS[pk.type].nameK));
       nearPickup = null;
     }
 
     // رمي السلاح (G)
     function throwWeapon() {
-      if (!gameActive || upgradeOpen || heldType === 'sword') return;
+      if (!gameActive || upgradeOpen || paused || heldType === 'sword') return;
       const type = heldType;
       const dir = new THREE.Vector3();
       camera.getWorldDirection(dir);
@@ -862,7 +1041,7 @@
           if (en.hp <= 0) killEnemy(en, en.group.position.clone().sub(pos), 6, 4);
         }
       });
-      showIndicator('❄️ سحابة مطفأة!');
+      showIndicator(t('extCloud'));
     }
 
     // =====================================================
@@ -888,7 +1067,7 @@
       en.group.rotation.x = 0;
       score += en.isBoss ? 1000 : 100;
       updateHud();
-      showIndicator(en.isBoss ? '👔 سقط المدير! +1000' : '+100 نقطة!');
+      showIndicator(en.isBoss ? t('bossDown') : t('points'));
       spawnDust(en.group.position.clone().setY(0.6), en.isBoss ? 24 : 7, 0xa8a29e, 3, en.isBoss ? 0.7 : 0.3);
     }
 
@@ -916,7 +1095,7 @@
 
     function spawnWave(num) {
       const boss = (num % 3 === 0);
-      showIndicator(boss ? '⚠️ المدير وصل!' : `الموجة ${num}!`);
+      showIndicator(boss ? t('bossArrive') : t('waveN', num));
       const count = boss ? 3 + Math.floor(num / 3) * 2 : 3 + num * 2;
       for (let i = 0; i < count; i++) {
         const isGuard = (num >= 2 && i % 3 === 0) || boss;
@@ -945,7 +1124,7 @@
       boomLight.position.copy(pos).setY(2); boomLight.intensity = 260;
       const dp = hd(player.pos, pos);
       player.shake = Math.max(player.shake, 0.55 * Math.max(0.2, 1 - dp / 28));
-      showIndicator('💥 انفجار!');
+      showIndicator(t('boom'));
       enemies.slice().forEach(en => {
         const d = hd(en.group.position, pos);
         if (d > 8) return;
@@ -995,13 +1174,41 @@
         dir.normalize();
         player.vel.x = dir.x * 24; player.vel.z = dir.z * 24; player.vel.y = 5; player.onGround = false;
         hurtPlayer(22);
-        showIndicator('💢 ضربة الزعيم!');
+        showIndicator(t('slam'));
       }
     }
 
     // --- واجهة البدء والتحكم ---
     const overlay = $('overlay');
+    let overlayMode = 'start', paused = false, runBestScore = 0;
+    function refreshOverlay() {
+      if (overlayMode === 'gameover') {
+        $('overlay-title').textContent = t('gameover');
+        $('overlay-desc').textContent = t('gameoverDesc', wave, score);
+        $('start-btn').textContent = t('playAgain');
+      } else {
+        $('overlay-title').textContent = t('title') || 'SUPERMARKET BRAWL 3D';
+        $('overlay-desc').textContent = t('desc');
+        $('start-btn').textContent = t('start');
+      }
+    }
+    function openPause() {
+      if (!gameActive || upgradeOpen || paused || player.hp <= 0) return;
+      paused = true;
+      updateBestLine();
+      $('pause').style.display = 'flex';
+      player.blocking = false;
+      keys.KeyW = keys.KeyA = keys.KeyS = keys.KeyD = false;
+    }
+    function closePause() {
+      paused = false;
+      $('pause').style.display = 'none';
+      if (!isTouch) { try { const r = document.body.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+    }
     function resetGame() {
+      paused = false; $('pause').style.display = 'none';
+      $('new-record').style.display = 'none';
+      runBestScore = best.score;
       player.hp = 100; player.maxHp = 100; player.shield = 0;
       player.speedMul = player.dmgMul = player.knockMul = player.moveMul = 1;
       player.pos.set(0, 1.75, 22); player.vel.set(0, 0, 0);
@@ -1019,29 +1226,35 @@
     }
     $('start-btn').addEventListener('click', () => {
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      if (!(gameActive && player.hp > 0)) resetGame();
+      if (!(gameActive && player.hp > 0)) { overlayMode = 'start'; resetGame(); }
       overlay.style.display = 'none';
-      document.body.requestPointerLock();
+      if (!isTouch) { try { const r = document.body.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
     });
     document.addEventListener('click', () => {
-      if (gameActive && !upgradeOpen && player.hp > 0 && overlay.style.display === 'none' && document.pointerLockElement !== document.body) document.body.requestPointerLock();
+      if (isTouch || paused) return;
+      if (gameActive && !upgradeOpen && player.hp > 0 && overlay.style.display === 'none' && document.pointerLockElement !== document.body) { try { const r = document.body.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
     });
 
     document.addEventListener('pointerlockchange', () => {
-      if (document.pointerLockElement !== document.body && gameActive && player.hp > 0 && !upgradeOpen) {
-        overlay.style.display = 'flex';
-        $('overlay-title').textContent = 'اللعبة متوقفة';
-        $('start-btn').textContent = 'متابعة المعركة';
-      }
+      if (document.pointerLockElement !== document.body && gameActive && player.hp > 0 && !upgradeOpen) openPause();
     });
+    $('resume-btn').addEventListener('click', ev => { ev.stopPropagation(); closePause(); ev.currentTarget.blur(); });
+    $('restart-btn').addEventListener('click', ev => { ev.stopPropagation(); overlayMode = 'start'; resetGame(); if (!isTouch) { try { const r = document.body.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} } ev.currentTarget.blur(); });
 
     document.addEventListener('mousemove', e => {
       if (document.pointerLockElement !== document.body) return;
-      player.yaw -= e.movementX * 0.0022;
-      player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - e.movementY * 0.0022));
+      player.yaw -= e.movementX * 0.0022 * sens;
+      player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - e.movementY * 0.0022 * sens));
     });
 
     document.addEventListener('keydown', e => {
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+      if (e.target && e.target.tagName === 'INPUT') return;
+      if (e.code === 'Escape') {
+        if (paused) closePause();
+        else if (gameActive && !upgradeOpen && player.hp > 0 && overlay.style.display === 'none') openPause();
+        return;
+      }
       if (e.code === 'KeyL' && !e.repeat) { setQuality(!lowMode); return; }
       keys[e.code] = true;
       if (upgradeOpen) {
@@ -1049,6 +1262,7 @@
         if (n !== undefined && currentCards[n]) chooseUpgrade(currentCards[n]);
         return;
       }
+      if (paused) return;
       if (e.code === 'Space' && player.onGround && gameActive) {
         player.vel.y = 6.0; player.onGround = false;
       }
@@ -1057,9 +1271,10 @@
     });
     document.addEventListener('keyup', e => keys[e.code] = false);
 
-    document.addEventListener('mousedown', e => {
-      if (document.pointerLockElement !== document.body || !gameActive || upgradeOpen) return;
-      if (e.button === 0 && !player.attacking && !player.blocking) {
+    function doAttack() {
+      if (!gameActive || upgradeOpen || paused || player.hp <= 0) return;
+      if (!isTouch && document.pointerLockElement !== document.body) return;
+      if (!player.attacking && !player.blocking) {
         player.attacking = true;
         player.attackDur = WEAPONS[heldType].dur / player.speedMul;
         player.attackTime = player.attackDur;
@@ -1067,9 +1282,13 @@
         player.comboTimer = 2.0;
         playSound('swing');
         executeSlash();
-      } else if (e.button === 2) {
-        player.blocking = true;
       }
+    }
+    document.addEventListener('mousedown', e => {
+      if (isTouch) return;
+      if (document.pointerLockElement !== document.body || !gameActive || upgradeOpen || paused) return;
+      if (e.button === 0) doAttack();
+      else if (e.button === 2) player.blocking = true;
     });
     document.addEventListener('mouseup', e => { if (e.button === 2) player.blocking = false; });
     document.addEventListener('contextmenu', e => e.preventDefault());
@@ -1141,12 +1360,12 @@
     // بطاقات التطوير بين الموجات
     // =====================================================
     const UPGRADES = [
-      { ico: '⚡', t: 'ضربات أسرع', d: 'سرعة تلويح السلاح +20%', f: () => { player.speedMul *= 1.2; } },
-      { ico: '💪', t: 'قوة دفع أكبر', d: 'دفع الأعداء والأشياء +30%', f: () => { player.knockMul *= 1.3; } },
-      { ico: '🗡️', t: 'ضرر أعلى', d: 'كل ضربة ورمية +15% ضرر', f: () => { player.dmgMul *= 1.15; } },
-      { ico: '🛡️', t: 'شفاء ودرع', d: 'صحة كاملة + درع إضافي 30', f: () => { player.hp = player.maxHp; player.shield = 30; } },
-      { ico: '❤️', t: 'قلب أقوى', d: 'أقصى صحة +20 مع تعبئتها', f: () => { player.maxHp += 20; player.hp = Math.min(player.maxHp, player.hp + 20); } },
-      { ico: '👟', t: 'أقدام خفيفة', d: 'سرعة الحركة +12%', f: () => { player.moveMul *= 1.12; } }
+      { ico: '⚡', t: 'u1t', d: 'u1d', f: () => { player.speedMul *= 1.2; } },
+      { ico: '💪', t: 'u2t', d: 'u2d', f: () => { player.knockMul *= 1.3; } },
+      { ico: '🗡️', t: 'u3t', d: 'u3d', f: () => { player.dmgMul *= 1.15; } },
+      { ico: '🛡️', t: 'u4t', d: 'u4d', f: () => { player.hp = player.maxHp; player.shield = 30; } },
+      { ico: '❤️', t: 'u5t', d: 'u5d', f: () => { player.maxHp += 20; player.hp = Math.min(player.maxHp, player.hp + 20); } },
+      { ico: '👟', t: 'u6t', d: 'u6d', f: () => { player.moveMul *= 1.12; } }
     ];
     let currentCards = [];
     function openUpgrade() {
@@ -1159,7 +1378,7 @@
       currentCards.forEach((u, i) => {
         const el = document.createElement('div');
         el.className = 'card';
-        el.innerHTML = `<div class="num">${i + 1}</div><div class="ico">${u.ico}</div><div class="ct">${u.t}</div><div class="cd">${u.d}</div>`;
+        el.innerHTML = `<div class="num">${i + 1}</div><div class="ico">${u.ico}</div><div class="ct">${t(u.t)}</div><div class="cd">${t(u.d)}</div>`;
         el.addEventListener('click', ev => { ev.stopPropagation(); chooseUpgrade(u); });
         box.appendChild(el);
       });
@@ -1188,10 +1407,10 @@
     const fpsEl = $('fps-box');
 
     function updateLowUI() {
-      ['low-btn-start', 'low-btn-corner'].forEach(id => {
+      ['low-btn-start', 'low-btn-corner', 'low-btn-pause'].forEach(id => {
         const b = $(id);
         b.classList.toggle('on', lowMode);
-        b.querySelector('.lb-s').textContent = lowMode ? 'مفعّل ✓' : 'مطفأ';
+        b.querySelector('.lb-s').textContent = lowMode ? t('on') : t('off');
       });
     }
     // يطبق الإعدادات التي لا تحتاج إعادة إنشاء الرندر
@@ -1234,7 +1453,7 @@
     const syncCorner = () => { $('low-btn-corner').style.display = overlay.style.display === 'none' ? '' : 'none'; };
     new MutationObserver(syncCorner).observe(overlay, { attributes: true, attributeFilter: ['style'] });
     syncCorner();
-    ['low-btn-start', 'low-btn-corner'].forEach(id => {
+    ['low-btn-start', 'low-btn-corner', 'low-btn-pause'].forEach(id => {
       $(id).addEventListener('click', ev => { ev.stopPropagation(); setQuality(!lowMode); $(id).blur(); });
     });
     function animate() {
@@ -1244,7 +1463,7 @@
       fpsFrames++; fpsAcc += rawDt;
       if (fpsAcc >= 0.5) { fpsEl.textContent = Math.round(fpsFrames / fpsAcc) + ' FPS'; fpsFrames = 0; fpsAcc = 0; }
 
-      if (!gameActive || upgradeOpen || document.pointerLockElement !== document.body) {
+      if (!gameActive || upgradeOpen || paused || (!isTouch && document.pointerLockElement !== document.body)) {
         renderer.render(scene, camera);
         return;
       }
@@ -1271,7 +1490,10 @@
       if (keys['KeyS']) moveDir.sub(forward);
       if (keys['KeyD']) moveDir.add(right);
       if (keys['KeyA']) moveDir.sub(right);
-      if (moveDir.lengthSq() > 0) moveDir.normalize();
+      if (joy.active && (joy.x !== 0 || joy.y !== 0)) {
+        moveDir.addScaledVector(forward, -joy.y).addScaledVector(right, joy.x);
+      }
+      if (moveDir.lengthSq() > 1) moveDir.normalize();
 
       const speed = (player.blocking ? 2.8 : 5.8) * player.moveMul;
       player.vel.x = THREE.MathUtils.lerp(player.vel.x, moveDir.x * speed, dt * 7);
@@ -1347,7 +1569,7 @@
         if (d < nd) { nd = d; nearPickup = pk; }
       });
       const prompt = $('pickup-prompt');
-      if (nearPickup) { prompt.style.display = 'block'; prompt.textContent = `[E] ${WEAPONS[nearPickup.type].name}: ${WEAPONS[nearPickup.type].info}`; }
+      if (nearPickup) { prompt.style.display = 'block'; prompt.textContent = `[E] ${t(WEAPONS[nearPickup.type].nameK)}: ${t(WEAPONS[nearPickup.type].infoK)}`; }
       else prompt.style.display = 'none';
 
       // تفاح الشفاء
@@ -1362,7 +1584,7 @@
           updateHud();
           playSound('heal');
           spawnSparks(h.group.position, 0x4ade80, 14, 0.07, 5);
-          showIndicator('💚 +25 صحة');
+          showIndicator(t('healUp'));
         }
       });
 
@@ -1394,7 +1616,7 @@
             playSound('hit');
             player.shake = Math.max(player.shake, 0.15);
             if (en.hp <= 0) killEnemy(en, dir, W.knock * 1.2 + 4, 5);
-            else showIndicator('🎯 إصابة!');
+            else showIndicator(t('hitMark'));
             done = true; break;
           }
         }
@@ -1463,7 +1685,7 @@
             en.slamCd -= dt;
             if (en.slamCd <= 0 && dist > 5.5) {
               en.jump = { t: 0, dur: 0.95, from: en.group.position.clone(), to: new THREE.Vector3(player.pos.x, 0, player.pos.z) };
-              showIndicator('⚠️ الزعيم بيقفز!');
+              showIndicator(t('bossJump'));
             }
           }
         } else {
@@ -1516,7 +1738,7 @@
                 player.shake = 0.1;
                 score += 50;
                 updateHud();
-                showIndicator('صد ممتاز! +50');
+                showIndicator(t('parry'));
               } else {
                 hurtPlayer(en.dmg);
                 if (en.isBoss) spawnDust(player.pos.clone().setY(0.4), 6, 0xa8a29e, 3, 0.3);
@@ -1525,6 +1747,18 @@
           }
         } else if (!en.down && en.lean <= 0) {
           en.armRHolder.rotation.x = THREE.MathUtils.lerp(en.armRHolder.rotation.x, 0, dt * 10);
+        }
+
+        // مفاصل بشرية: ركب ومرافق وميلان الجذع أثناء الجري
+        if (en.kneeL) {
+          const moving = !en.down && en.stun <= 0 && dist > reach;
+          const k = Math.min(1, dt * 10);
+          const sW = Math.sin(en.walkCycle);
+          en.kneeL.rotation.x += ((moving ? Math.max(0, sW) * 1.1 : 0) - en.kneeL.rotation.x) * k;
+          en.kneeR.rotation.x += ((moving ? Math.max(0, -sW) * 1.1 : 0) - en.kneeR.rotation.x) * k;
+          en.elbowL.rotation.x += ((moving ? -0.35 - Math.max(0, -sW) * 0.55 : -0.15) - en.elbowL.rotation.x) * k;
+          if (en.windup <= 0) en.elbowR.rotation.x += ((moving ? -0.55 : -0.35) - en.elbowR.rotation.x) * k;
+          en.torso.rotation.x += ((moving ? 0.16 : en.stun > 0 ? -0.12 : 0.02) - en.torso.rotation.x) * k;
         }
       });
 
@@ -1661,11 +1895,13 @@
       // نهاية اللعبة
       if (player.hp <= 0 && gameActive) {
         gameActive = false;
-        document.exitPointerLock();
+        paused = false; $('pause').style.display = 'none';
+        if (document.pointerLockElement) document.exitPointerLock();
+        overlayMode = 'gameover';
+        refreshOverlay();
+        if (score > runBestScore) $('new-record').style.display = 'block';
+        updateBestLine();
         overlay.style.display = 'flex';
-        $('overlay-title').textContent = 'انتهت المعركة!';
-        $('overlay-desc').textContent = `وصلت للموجة ${wave} وجمعت ${score} نقطة. جرب مرة ثانية!`;
-        $('start-btn').textContent = 'العب من جديد';
         $('combo-box').style.opacity = '0';
         $('boss-bar').style.display = 'none';
         $('pickup-prompt').style.display = 'none';
@@ -1680,10 +1916,127 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    // =====================================================
+    // اللمس (touch controls) + أزرار الشريط العلوي + الترجمة
+    // =====================================================
+    const isTouch = (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
+    if (isTouch) document.body.classList.add('touch');
+
+    const joy = { active: false, id: null, x: 0, y: 0 };
+    const look = { id: null, lx: 0, ly: 0 };
+    const joyZone = $('joy-zone'), joyKnob = $('joy-knob');
+    function joyMove(tc) {
+      const r = joyZone.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let dx = (tc.clientX - cx) / (r.width / 2), dy = (tc.clientY - cy) / (r.height / 2);
+      const m = Math.hypot(dx, dy);
+      if (m > 1) { dx /= m; dy /= m; }
+      joy.x = dx; joy.y = dy;
+      joyKnob.style.transform = `translate(calc(-50% + ${dx * 38}px), calc(-50% + ${dy * 38}px))`;
+    }
+    function joyEnd(tc) {
+      if (tc.identifier === joy.id) {
+        joy.id = null; joy.active = false; joy.x = 0; joy.y = 0;
+        joyKnob.style.transform = 'translate(-50%,-50%)';
+      }
+      if (tc.identifier === look.id) look.id = null;
+    }
+    if (isTouch) {
+      joyZone.addEventListener('touchstart', e => {
+        e.preventDefault(); e.stopPropagation();
+        const tc = e.changedTouches[0];
+        joy.id = tc.identifier; joy.active = true; joyMove(tc);
+      }, { passive: false });
+      document.addEventListener('touchstart', e => {
+        if (!gameActive || paused || upgradeOpen) return;
+        for (const tc of e.changedTouches) {
+          if (look.id === null && tc.clientX > window.innerWidth * 0.32) { look.id = tc.identifier; look.lx = tc.clientX; look.ly = tc.clientY; }
+        }
+      }, { passive: true });
+      document.addEventListener('touchmove', e => {
+        if (gameActive && !paused && !upgradeOpen) e.preventDefault();
+        for (const tc of e.changedTouches) {
+          if (tc.identifier === look.id) {
+            player.yaw -= (tc.clientX - look.lx) * 0.0048 * sens;
+            player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch - (tc.clientY - look.ly) * 0.0048 * sens));
+            look.lx = tc.clientX; look.ly = tc.clientY;
+          } else if (tc.identifier === joy.id) joyMove(tc);
+        }
+      }, { passive: false });
+      document.addEventListener('touchend', e => { for (const tc of e.changedTouches) joyEnd(tc); });
+      document.addEventListener('touchcancel', e => { for (const tc of e.changedTouches) joyEnd(tc); });
+      const bindBtn = (id, down, up) => {
+        const el = $(id);
+        el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); down(); }, { passive: false });
+        if (up) {
+          el.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); up(); }, { passive: false });
+          el.addEventListener('touchcancel', () => up());
+        }
+      };
+      bindBtn('tb-attack', () => doAttack());
+      bindBtn('tb-parry', () => { if (gameActive && !paused && !upgradeOpen) player.blocking = true; }, () => { player.blocking = false; });
+      bindBtn('tb-jump', () => { if (player.onGround && gameActive && !paused && !upgradeOpen) { player.vel.y = 6.0; player.onGround = false; } });
+      bindBtn('tb-pick', () => tryPickup());
+      bindBtn('tb-throw', () => throwWeapon());
+      $('pause-btn').addEventListener('click', ev => { ev.stopPropagation(); if (paused) closePause(); else openPause(); ev.currentTarget.blur(); });
+    }
+
+    // أزرار الشريط العلوي: لغة / كتم / ملء الشاشة
+    function updateMuteUI() { $('mute-btn').textContent = muted ? '🔇' : '🔊'; }
+    $('mute-btn').addEventListener('click', ev => {
+      ev.stopPropagation();
+      muted = !muted;
+      try { localStorage.setItem('sbMute', muted ? '1' : '0'); } catch (e) {}
+      updateMuteUI(); ev.currentTarget.blur();
+    });
+    $('fs-btn').addEventListener('click', ev => {
+      ev.stopPropagation();
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); }
+      } catch (e) {}
+      ev.currentTarget.blur();
+    });
+    document.addEventListener('fullscreenchange', () => { $('fs-btn').textContent = document.fullscreenElement ? '🗗' : '⛶'; });
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      $('lang-btn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+      $('new-record').textContent = t('newBest');
+      if (overlay.style.display !== 'none') refreshOverlay();
+      updateHud(); updateBestLine(); updateLowUI(); updateMuteUI();
+      equipWeapon(heldType);
+    }
+    $('lang-btn').addEventListener('click', ev => {
+      ev.stopPropagation();
+      lang = lang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem('sbLang', lang); } catch (e) {}
+      applyLang(); ev.currentTarget.blur();
+    });
+
+    // منزلق حساسية الماوس
+    const sensSlider = $('sens-slider');
+    sensSlider.value = sens;
+    $('sens-val').textContent = sens.toFixed(2);
+    sensSlider.addEventListener('input', () => {
+      sens = parseFloat(sensSlider.value) || 1;
+      $('sens-val').textContent = sens.toFixed(2);
+      try { localStorage.setItem('sbSens', String(sens)); } catch (e) {}
+    });
+
     resetWorld();
     equipWeapon('sword');
     applyQuality();
+    applyLang();
     animate();
+    // إخفاء شاشة التحميل بعد أول إطارين مرسومين
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const l = $('loading');
+      l.classList.add('done');
+      setTimeout(() => l.remove(), 700);
+    }));
   </script>
 </body>
 </html>
