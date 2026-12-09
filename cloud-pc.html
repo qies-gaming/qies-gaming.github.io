@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>سحابة قيس | Qies Cloud PC (Demo)</title>
+<style>
+:root{--bg:#070b14;--card:#0f1626;--card2:#151e33;--line:#222e4a;--txt:#e8eefc;--mut:#8b9ac0;--acc:#00e0a4;--acc2:#4d7cff;--warn:#ffb020;--bad:#ff5470}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(1200px 600px at 80% -10%,#15275a55,transparent),var(--bg);color:var(--txt);font-family:Segoe UI,Tahoma,system-ui,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.demo-bar{background:#2a1f05;color:#ffd37a;font-size:12px;text-align:center;padding:5px 10px;border-bottom:1px solid #5a4210;position:relative;z-index:5}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#04121a;font-style:normal}
+.sp{flex:1}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;display:flex;align-items:center;gap:8px}
+.pill b{color:var(--acc)}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;transition:.15s}
+.btn:hover{border-color:var(--acc);transform:translateY(-1px)}
+.btn.main{background:linear-gradient(135deg,var(--acc),#00b8ff);color:#03141b;font-weight:800;border:0}
+main{max-width:1100px;margin:0 auto;padding:10px 20px 50px}
+h1{font-size:30px;margin:18px 0 6px}
+.sub{color:var(--mut);margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat small{color:var(--mut);display:block;margin-bottom:6px}
+.stat .v{font-size:26px;font-weight:800}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);margin-inline-end:6px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.plan{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;cursor:pointer;transition:.15s;position:relative}
+.plan:hover{transform:translateY(-3px)}
+.plan.sel{border-color:var(--acc);box-shadow:0 0 0 4px #00e0a41f}
+.plan h3{font-size:22px;margin-bottom:4px}
+.plan .tag{position:absolute;top:14px;inset-inline-end:14px;background:var(--acc2);font-size:11px;padding:3px 9px;border-radius:99px}
+.plan ul{list-style:none;margin:14px 0}
+.plan li{direction:ltr;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.plan li span{color:var(--mut)}
+.price{font-size:15px;color:var(--acc);font-weight:700}
+.startrow{margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.startrow .btn.main{padding:14px 34px;font-size:18px;border-radius:14px}
+.note{color:var(--mut);font-size:13px}
+/* prepare overlay */
+.ov{position:fixed;inset:0;background:#050810f2;display:none;place-items:center;z-index:50;padding:20px}
+.ov.on{display:grid}
+.pbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;width:min(480px,100%)}
+.pbox h2{margin-bottom:16px}
+.bar{height:10px;background:#0a1020;border-radius:99px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.step{display:flex;gap:10px;align-items:center;padding:8px 0;color:var(--mut);transition:.2s}
+.step .ic{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px}
+.step.act{color:var(--txt)}
+.step.act .ic{border-color:var(--warn);border-top-color:transparent;animation:sp 1s linear infinite}
+.step.done{color:var(--acc)}
+.step.done .ic{border-color:var(--acc);background:var(--acc);color:#04121a}
+@keyframes sp{to{transform:rotate(360deg)}}
+#connectBtn{display:none;width:100%;margin-top:12px;padding:15px;font-size:19px;border-radius:14px;background:linear-gradient(135deg,#ff7a18,#ff3d6e);color:#fff;font-weight:800;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ff3d6e22}}
+/* desktop */
+#desk{position:fixed;inset:0;z-index:100;display:none;background:linear-gradient(135deg,#0b2a6b,#1a62d6 45%,#5db4ff);overflow:hidden;user-select:none;direction:ltr}
+#desk.on{display:block}
+#desk:before{content:"";position:absolute;inset:0;background:radial-gradient(600px 400px at 70% 30%,#ffffff2a,transparent),radial-gradient(500px 500px at 20% 90%,#00e0a433,transparent)}
+.icons{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.dic{width:84px;text-align:center;padding:8px 4px;border-radius:6px;color:#fff;font-size:12px;cursor:pointer;text-shadow:0 1px 3px #000}
+.dic:hover,.dic:focus{background:#ffffff30}
+.dic .e{font-size:36px;display:block}
+.dwm{position:absolute;right:16px;bottom:60px;color:#ffffffaa;font-size:12px;text-align:right;z-index:1}
+.win{position:absolute;background:#12192b;border:1px solid #3a4a74;border-radius:8px;box-shadow:0 12px 40px #0009;display:flex;flex-direction:column;overflow:hidden;min-width:260px;min-height:160px;z-index:10;direction:ltr}
+.win .tb{background:#1d2742;padding:6px 8px;display:flex;align-items:center;gap:8px;cursor:move;font-size:13px;color:#fff;touch-action:none}
+.win .tb .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win .tb button{width:28px;height:22px;border-radius:4px;background:#ffffff14;color:#fff}
+.win .tb button.x:hover{background:var(--bad)}
+.win .bd{flex:1;overflow:auto;position:relative;color:#e8eefc;direction:inherit}
+.win.max{inset:0 0 44px 0!important;width:auto!important;height:auto!important;border-radius:0}
+.win.min{display:none}
+#tbar{position:absolute;left:0;right:0;bottom:0;height:44px;background:#0b1224ee;backdrop-filter:blur(10px);display:flex;align-items:center;gap:6px;padding:0 8px;z-index:200;border-top:1px solid #2b3a63;direction:ltr}
+#tbar .st{height:34px;width:42px;border-radius:6px;background:transparent;font-size:20px;color:#4dc3ff}
+#tbar .st:hover,#tbar .tk:hover{background:#ffffff1c}
+#tbar .tk{height:34px;padding:0 12px;border-radius:6px;background:#ffffff0d;color:#fff;font-size:12px;border-bottom:2px solid transparent;max-width:150px;overflow:hidden;white-space:nowrap}
+#tbar .tk.on{border-bottom-color:var(--acc);background:#ffffff1c}
+#tbar .gap{flex:1}
+#tbar .tray{color:#fff;font-size:12px;display:flex;gap:10px;align-items:center}
+#tbar .tray button{background:#ffffff14;border-radius:5px;padding:4px 8px;color:#fff;font-size:12px}
+#sess{background:#00e0a42a;color:var(--acc);padding:3px 9px;border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums}
+#sess.low{background:#ff547033;color:var(--bad)}
+#smenu{position:absolute;left:8px;bottom:52px;width:300px;max-width:calc(100% - 16px);background:#0e1730f5;backdrop-filter:blur(14px);border:1px solid #2e3f6c;border-radius:12px;padding:12px;z-index:210;display:none;color:#fff}
+#smenu.on{display:block}
+#smenu .u{padding:6px 8px 12px;font-weight:700;border-bottom:1px solid #2e3f6c;margin-bottom:8px}
+#smenu button{display:flex;width:100%;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;background:transparent;color:#fff;text-align:left;font-size:14px}
+#smenu button:hover{background:#ffffff1c}
+/* apps */
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:14px}
+.g{background:#1a2440;border:1px solid #2e3f6c;border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer}
+.g:hover{border-color:var(--acc)}
+.g .e{font-size:40px}
+.g small{color:#8b9ac0;display:block;margin-top:4px}
+.gframe{width:100%;height:100%;border:0;background:#000}
+.gwrap{display:flex;flex-direction:column;height:100%}
+.gwrap .gb{padding:6px 10px;background:#18213a;font-size:12px;display:flex;gap:8px;align-items:center}
+.gwrap iframe{flex:1}
+.sp-wrap{padding:16px;text-align:center}
+.gauge{width:230px;height:230px;margin:6px auto;position:relative}
+.gauge canvas{width:100%;height:100%}
+.gauge .n{position:absolute;inset:0;display:grid;place-content:center;font-size:34px;font-weight:800}
+.gauge .n small{font-size:13px;color:#8b9ac0;font-weight:400}
+.sp-row{display:flex;justify-content:center;gap:20px;margin:10px 0;font-size:13px;flex-wrap:wrap}
+.sp-row b{display:block;font-size:18px;color:var(--acc)}
+.tm{padding:12px;font-size:13px}
+.tm .row{margin-bottom:12px}
+.tm .hd{display:flex;justify-content:space-between;margin-bottom:4px}
+.tm canvas{width:100%;height:56px;background:#0a1020;border-radius:6px;border:1px solid #2e3f6c;display:block}
+.tm .proc{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px}
+.tm .proc td,.tm .proc th{padding:4px 6px;border-bottom:1px solid #222e4a;text-align:left}
+.about{padding:20px;font-size:14px;line-height:1.7}
+@media(max-width:700px){h1{font-size:23px}.win{left:0!important;top:0!important;width:100%!important;height:calc(100% - 44px)!important;border-radius:0}.win .tb{cursor:default}#tbar .tk{max-width:90px}}
+</style>
+</head>
+<body>
+<div class="demo-bar" id="demoBar"></div>
+<header>
+  <div class="logo"><i>☁</i><span id="brand"></span></div>
+  <div class="sp"></div>
+  <div class="pill">🪙 <span data-t="coins"></span>: <b id="coins">100</b></div>
+  <div class="pill">⏱ <span data-t="session"></span>: <b id="sessTop">45:00</b></div>
+  <button class="btn" id="addCoins" data-t="addCoins"></button>
+  <button class="btn" id="langBtn">EN</button>
+</header>
+<main>
+  <h1 data-t="h1"></h1>
+  <p class="sub" data-t="sub"></p>
+  <div class="stats">
+    <div class="stat"><small data-t="server"></small><div class="v"><span class="dot"></span><span id="srv"></span></div></div>
+    <div class="stat"><small data-t="ping"></small><div class="v"><span id="ping">12</span> ms</div></div>
+    <div class="stat"><small data-t="speed"></small><div class="v"><span id="spd">2.5</span> Gbps</div></div>
+    <div class="stat"><small data-t="queue"></small><div class="v" id="queue">0</div></div>
+  </div>
+  <h2 style="margin-bottom:12px" data-t="choose"></h2>
+  <div class="plans">
+    <div class="plan sel" data-plan="std">
+      <h3>Standard</h3><div class="price" data-t="priceStd"></div>
+      <ul>
+        <li><span>CPU</span>Intel Xeon (8 vCPU)</li>
+        <li><span>RAM</span>16 GB</li>
+        <li><span>GPU</span>NVIDIA Tesla T4 16GB</li>
+        <li><span data-t="res"></span>1080p / 60 FPS</li>
+      </ul>
+    </div>
+    <div class="plan" data-plan="pro">
+      <span class="tag">PRO</span>
+      <h3>Pro</h3><div class="price" data-t="pricePro"></div>
+      <ul>
+        <li><span>CPU</span>Intel Xeon Gold (16 vCPU)</li>
+        <li><span>RAM</span>32 GB</li>
+        <li><span>GPU</span>NVIDIA RTX A5000 24GB</li>
+        <li><span data-t="res"></span>1440p / 120 FPS</li>
+      </ul>
+    </div>
+  </div>
+  <div class="startrow">
+    <button class="btn main" id="startBtn">▶ Start Gaming</button>
+    <span class="note" id="startNote"></span>
+  </div>
+  <p class="note" style="margin-top:30px" data-t="foot"></p>
+</main>
+
+<div class="ov" id="prep">
+  <div class="pbox">
+    <h2 data-t="prepTitle"></h2>
+    <div class="step" id="s1"><span class="ic">1</span><span data-t="st1"></span></div>
+    <div class="step" id="s2"><span class="ic">2</span><span data-t="st2"></span></div>
+    <div class="step" id="s3"><span class="ic">3</span><span data-t="st3"></span></div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="note" id="pnote"></div>
+    <button id="connectBtn" data-t="connect"></button>
+    <button class="btn" id="cancelPrep" style="margin-top:12px;width:100%" data-t="cancel"></button>
+  </div>
+</div>
+
+<div id="desk">
+  <div class="icons" id="icons"></div>
+  <div class="dwm" id="dwm"></div>
+  <div id="smenu"></div>
+  <div id="tbar">
+    <button class="st" id="startMenu" title="Start">⊞</button>
+    <div id="tasks" style="display:flex;gap:6px"></div>
+    <div class="gap"></div>
+    <div class="tray"><span id="sess">45:00</span><button id="fsBtn">⛶ Fullscreen</button><button id="deskLang">EN</button><span id="clock"></span></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const I18={
+ar:{brand:"سحابة قيس",demo:"⚠ نسخة تجريبية (Demo / محاكاة): هذا الموقع مجرد تصميم تجريبي. لا يوجد خادم حقيقي ولا دفع ولا بيانات حقيقية، والمواصفات والسرعات وهمية.",
+coins:"النقاط",session:"وقت الجلسة",addCoins:"+ نقاط تجريبية",h1:"كمبيوتر سحابي للألعاب",sub:"اختر جهازك السحابي وابدأ اللعب من المتصفح (محاكاة).",
+server:"حالة السيرفر",ping:"التأخير",speed:"سرعة الاتصال",queue:"الانتظار",choose:"اختر مواصفات الجهاز",priceStd:"10 نقاط / جلسة",pricePro:"25 نقطة / جلسة",res:"الدقة ",
+online:"متصل ✔",foot:"محاكاة تعليمية من قيس قيمنق. لا تمثل خدمة حقيقية.",prepTitle:"جاري تجهيز جهازك السحابي",
+st1:"تخصيص كرت الشاشة (GPU)...",st2:"تشغيل النظام (Windows)...",st3:"تجهيز الاتصال...",connect:"Connect Now ◀ اتصل الآن",cancel:"إلغاء",
+noCoins:"النقاط لا تكفي. اضغط «+ نقاط تجريبية».",ready:"الجهاز جاهز!",startNote:"الجلسة: 45 دقيقة",
+games:"ألعاب فورية (Cloud Games)",speedTest:"اختبار السرعة",tm:"مدير المهام",about:"عن الجهاز",recycle:"سلة المحذوفات",
+start:"ابدأ",exit:"إنهاء الجلسة",full:"⛶ ملء الشاشة",exitFs:"⛶ خروج",run:"تشغيل",test:"ابدأ الاختبار",testing:"جاري الاختبار...",down:"تحميل",up:"رفع",lat:"تأخير",
+cpu:"المعالج",ram:"الذاكرة",gpu:"كرت الشاشة",net:"الشبكة",pname:"العملية",back:"◀ رجوع",ended:"انتهى وقت الجلسة (المحاكاة).",
+aboutTxt:"Qies Cloud PC (Demo)<br>CPU: Intel Xeon · RAM: 16GB · GPU: NVIDIA Tesla T4 16GB<br>Windows (محاكاة) · هذه واجهة تجريبية فقط.",
+r1:"سباق قيس",r2:"موتو هاي واي",wm:"Qies Cloud PC · Demo"},
+en:{brand:"Qies Cloud",demo:"⚠ Demo / simulation: this is a design demo only. No real servers, no payments, no real data. Specs and speeds are fake.",
+coins:"Coins",session:"Session",addCoins:"+ Demo coins",h1:"Cloud PC for gaming",sub:"Pick your cloud machine and play from the browser (simulation).",
+server:"Server status",ping:"Latency",speed:"Connection speed",queue:"Queue",choose:"Choose machine specs",priceStd:"10 coins / session",pricePro:"25 coins / session",res:"Quality ",
+online:"Online ✔",foot:"Educational simulation by Qies Gaming. Not a real service.",prepTitle:"Preparing your cloud PC",
+st1:"Allocating GPU...",st2:"Booting Windows...",st3:"Preparing connection...",connect:"Connect Now",cancel:"Cancel",
+noCoins:"Not enough coins. Press “+ Demo coins”.",ready:"Your PC is ready!",startNote:"Session: 45 minutes",
+games:"Instant Games (Cloud Games)",speedTest:"Speed Test",tm:"Task Manager",about:"About this PC",recycle:"Recycle Bin",
+start:"Start",exit:"End session",full:"⛶ Fullscreen",exitFs:"⛶ Exit",run:"Play",test:"Start test",testing:"Testing...",down:"Download",up:"Upload",lat:"Ping",
+cpu:"CPU",ram:"Memory",gpu:"GPU",net:"Network",pname:"Process",back:"◀ Back",ended:"Session time is over (simulation).",
+aboutTxt:"Qies Cloud PC (Demo)<br>CPU: Intel Xeon · RAM: 16GB · GPU: NVIDIA Tesla T4 16GB<br>Windows (simulated) · demo interface only.",
+r1:"Qies Racer",r2:"Moto Highway",wm:"Qies Cloud PC · Demo"}};
+let lang=localStorage.getItem('qc_lang')||'ar';
+const T=k=>I18[lang][k];
+const SESSION=45*60;
+let coins=parseInt(localStorage.getItem('qc_coins'));if(isNaN(coins))coins=100;
+let remain=parseInt(localStorage.getItem('qc_remain'));if(isNaN(remain)||remain<=0)remain=SESSION;
+let plan='std',inSession=false,tick=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function saveC(){localStorage.setItem('qc_coins',coins);$('#coins').textContent=coins}
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ document.title=T('brand')+' | Cloud PC (Demo)';
+ $('#brand').textContent=T('brand');$('#demoBar').textContent=T('demo');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+ $('#srv').textContent=T('online');$('#startNote').textContent=T('startNote');
+ $('#langBtn').textContent=lang==='ar'?'EN':'عربي';$('#deskLang').textContent=lang==='ar'?'EN':'عربي';
+ $('#startBtn').textContent='▶ Start Gaming';$('#dwm').textContent=T('wm');
+ $('#fsBtn').textContent=document.fullscreenElement?T('exitFs'):T('full');
+ buildIcons();buildMenu();
+}
+function toggleLang(){lang=lang==='ar'?'en':'ar';localStorage.setItem('qc_lang',lang);applyLang()}
+$('#langBtn').onclick=toggleLang;$('#deskLang').onclick=toggleLang;
+$('#addCoins').onclick=()=>{coins+=50;saveC()};
+document.querySelectorAll('.plan').forEach(p=>p.onclick=()=>{document.querySelectorAll('.plan').forEach(x=>x.classList.remove('sel'));p.classList.add('sel');plan=p.dataset.plan});
+// live server stats
+setInterval(()=>{if(inSession)return;$('#ping').textContent=8+Math.floor(Math.random()*9);$('#spd').textContent=(2.3+Math.random()*0.3).toFixed(1);$('#queue').textContent=Math.floor(Math.random()*3)},1500);
+// session timer display
+function showRemain(){const t=fmt(remain);$('#sessTop').textContent=t;$('#sess').textContent=t;$('#sess').classList.toggle('low',remain<300)}
+// prepare
+let prepTimers=[];
+function clearPrep(){prepTimers.forEach(clearTimeout);prepTimers=[]}
+$('#startBtn').onclick=()=>{
+ const cost=plan==='pro'?25:10;
+ if(coins<cost){alert(T('noCoins'));return}
+ coins-=cost;saveC();
+ if(remain<=0)remain=SESSION;
+ $('#prep').classList.add('on');$('#connectBtn').style.display='none';$('#pbar').style.width='0';
+ ['s1','s2','s3'].forEach(i=>$('#'+i).className='step');
+ $('#pnote').textContent='';
+ const steps=[['s1',1500,33],['s2',2000,66],['s3',1500,100]];let t=200;
+ steps.forEach(([id,d,pct])=>{
+  prepTimers.push(setTimeout(()=>{$('#'+id).className='step act';$('#pbar').style.width=(pct-20)+'%'},t));
+  t+=d;
+  prepTimers.push(setTimeout(()=>{$('#'+id).className='step done';$('#'+id+' .ic').textContent='✓';$('#pbar').style.width=pct+'%'},t));
+ });
+ prepTimers.push(setTimeout(()=>{$('#pnote').textContent=T('ready');$('#connectBtn').style.display='block'},t+200));
+};
+$('#cancelPrep').onclick=()=>{clearPrep();$('#prep').classList.remove('on');coins+=plan==='pro'?25:10;saveC()};
+$('#connectBtn').onclick=()=>{$('#prep').classList.remove('on');openDesk()};
+function openDesk(){
+ inSession=true;$('#desk').classList.add('on');showRemain();
+ clearInterval(tick);tick=setInterval(()=>{remain--;localStorage.setItem('qc_remain',remain);showRemain();if(remain<=0){endSession(true)}},1000);
+ openApp('about');
+}
+function endSession(timeout){
+ inSession=false;clearInterval(tick);
+ [...wins.keys()].forEach(closeWin);
+ $('#desk').classList.remove('on');$('#smenu').classList.remove('on');
+ if(document.fullscreenElement)document.exitFullscreen();
+ if(timeout){remain=SESSION;localStorage.setItem('qc_remain',remain);alert(T('ended'))}
+ showRemain();
+}
+// clock
+setInterval(()=>{$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})},1000);
+// fullscreen
+$('#fsBtn').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?T('exitFs'):T('full')});
+// desktop icons / menu
+const APPS={games:{e:'🎮',t:'games'},speed:{e:'🚀',t:'speedTest'},tm:{e:'📊',t:'tm'},about:{e:'💻',t:'about'}};
+function buildIcons(){
+ const c=$('#icons');c.innerHTML='';
+ [['games'],['speed'],['tm'],['about']].forEach(([k])=>{
+  const d=document.createElement('div');d.className='dic';d.tabIndex=0;d.innerHTML=`<span class="e">${APPS[k].e}</span>${T(APPS[k].t)}`;
+  d.ondblclick=()=>openApp(k);d.onclick=()=>{if(innerWidth<700)openApp(k)};d.onkeydown=e=>{if(e.key==='Enter')openApp(k)};c.appendChild(d);
+ });
+ const r=document.createElement('div');r.className='dic';r.innerHTML=`<span class="e">🗑️</span>${T('recycle')}`;c.appendChild(r);
+}
+function buildMenu(){
+ const m=$('#smenu');m.innerHTML=`<div class="u">☁ ${T('brand')} · Demo</div>`;
+ ['games','speed','tm','about'].forEach(k=>{const b=document.createElement('button');b.innerHTML=`<span>${APPS[k].e}</span>${T(APPS[k].t)}`;b.onclick=()=>{openApp(k);m.classList.remove('on')};m.appendChild(b)});
+ const x=document.createElement('button');x.innerHTML=`<span>⏻</span>${T('exit')}`;x.onclick=()=>endSession(false);m.appendChild(x);
+}
+$('#startMenu').onclick=e=>{e.stopPropagation();$('#smenu').classList.toggle('on')};
+$('#desk').addEventListener('mousedown',e=>{if(!e.target.closest('#smenu,#startMenu'))$('#smenu').classList.remove('on')});
+// windows
+const wins=new Map();let zTop=20,wid=0;
+function openApp(k,extra){
+ if(wins.has(k)&&!extra){const w=wins.get(k);w.el.classList.remove('min');focus(w);return}
+ const id=extra?k+'-'+(++wid):k;
+ const el=document.createElement('div');el.className='win';
+ const mob=innerWidth<700;
+ const w0=k==='about'?360:k==='games'?560:k==='tm'?420:k==='speed'?400:640;
+ const h0=k==='about'?200:k==='games'?400:k==='tm'?520:k==='speed'?470:440;
+ el.style.cssText=`left:${100+wins.size*28}px;top:${30+wins.size*28}px;width:${w0}px;height:${h0}px;`;
+ const title=extra?extra.title:T(APPS[k].t);
+ el.innerHTML=`<div class="tb"><span>${extra?'🎮':APPS[k].e}</span><span class="t">${title}</span><button class="mn">–</button><button class="mx">▢</button><button class="x">✕</button></div><div class="bd"></div>`;
+ $('#desk').appendChild(el);
+ const w={el,id,title,k,stop:null};wins.set(id,w);
+ const bd=el.querySelector('.bd');
+ if(k==='games'&&!extra)gamesApp(bd);else if(k==='speed')speedApp(bd,w);else if(k==='tm')tmApp(bd,w);else if(k==='about')bd.innerHTML=`<div class="about">${T('aboutTxt')}</div>`;
+ else if(extra)bd.innerHTML=`<iframe class="gframe" src="${extra.url}" allow="fullscreen;autoplay"></iframe>`;
+ el.querySelector('.x').onclick=()=>closeWin(id);
+ el.querySelector('.mn').onclick=()=>{el.classList.add('min');buildTasks()};
+ el.querySelector('.mx').onclick=()=>el.classList.toggle('max');
+ el.addEventListener('mousedown',()=>focus(w));
+ drag(el,el.querySelector('.tb'));
+ if(mob||extra)el.classList.toggle('max',mob);
+ focus(w);buildTasks();
+}
+function focus(w){w.el.style.zIndex=++zTop;buildTasks()}
+function closeWin(id){const w=wins.get(id);if(!w)return;if(w.stop)w.stop();w.el.remove();wins.delete(id);buildTasks()}
+function buildTasks(){
+ const t=$('#tasks');t.innerHTML='';
+ wins.forEach((w,id)=>{const b=document.createElement('button');b.className='tk'+(!w.el.classList.contains('min')?' on':'');b.textContent=w.title;b.onclick=()=>{if(w.el.classList.contains('min')){w.el.classList.remove('min');focus(w)}else if(+w.el.style.zIndex===zTop){w.el.classList.add('min');buildTasks()}else focus(w)};t.appendChild(b)});
+}
+function drag(el,h){
+ let sx,sy,ox,oy,on=false;
+ h.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON'||el.classList.contains('max')||innerWidth<700)return;on=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;h.setPointerCapture(e.pointerId)});
+ h.addEventListener('pointermove',e=>{if(!on)return;el.style.left=Math.max(0,ox+e.clientX-sx)+'px';el.style.top=Math.max(0,oy+e.clientY-sy)+'px'});
+ h.addEventListener('pointerup',()=>on=false);
+}
+// Cloud games app
+function gamesApp(bd){
+ const list=[['🏎️',T('r1'),'https://qies-gaming.github.io/1-racer.html'],['🏍️',T('r2'),'https://qies-gaming.github.io/moto-highway.html']];
+ bd.innerHTML='<div class="games"></div>';
+ list.forEach(([e,n,u])=>{const g=document.createElement('div');g.className='g';g.innerHTML=`<div class="e">${e}</div><b>${n}</b><small>${T('run')} ▶</small>`;g.onclick=()=>openApp('game',{title:n,url:u});bd.firstChild.appendChild(g)});
+}
+// Speed test
+function speedApp(bd,w){
+ bd.innerHTML=`<div class="sp-wrap"><div class="gauge"><canvas width="460" height="460"></canvas><div class="n"><span id="sv">0</span><small>Mbps</small></div></div>
+ <div class="sp-row"><div><small>${T('down')}</small><b id="sd">-</b></div><div><small>${T('up')}</small><b id="su">-</b></div><div><small>${T('lat')}</small><b id="sl">-</b></div></div>
+ <button class="btn main" id="sgo">${T('test')}</button><p class="note" style="margin-top:10px;color:#8b9ac0">Simulated · 2.5 Gbps</p></div>`;
+ const cv=bd.querySelector('canvas'),cx=cv.getContext('2d');
+ function draw(v){const max=3000;cx.clearRect(0,0,460,460);cx.lineWidth=30;cx.lineCap='round';
+  cx.strokeStyle='#222e4a';cx.beginPath();cx.arc(230,230,190,Math.PI*0.75,Math.PI*2.25);cx.stroke();
+  const g=cx.createLinearGradient(0,0,460,0);g.addColorStop(0,'#00e0a4');g.addColorStop(1,'#4d7cff');cx.strokeStyle=g;
+  cx.beginPath();cx.arc(230,230,190,Math.PI*0.75,Math.PI*(0.75+1.5*Math.min(v/max,1)));cx.stroke()}
+ draw(0);let run=null;
+ bd.querySelector('#sgo').onclick=function(){
+  if(run)return;const btn=this;btn.textContent=T('testing');const t0=performance.now();
+  ['sd','su','sl'].forEach(i=>bd.querySelector('#'+i).textContent='-');
+  const target=2440+Math.random()*80;
+  run=setInterval(()=>{const p=(performance.now()-t0)/5000;const v=p<1?target*(1-Math.pow(1-Math.min(p*1.4,1),3))*(0.93+Math.random()*0.07):target;
+   bd.querySelector('#sv').textContent=Math.round(v);draw(v);
+   if(p>=1){clearInterval(run);run=null;btn.textContent=T('test');
+    bd.querySelector('#sd').textContent=(target/1000).toFixed(2)+' Gbps';
+    bd.querySelector('#su').textContent=(target*0.92/1000).toFixed(2)+' Gbps';
+    bd.querySelector('#sl').textContent=(6+Math.floor(Math.random()*6))+' ms'}},60);
+ };
+ w.stop=()=>clearInterval(run);
+}
+// Task manager
+function tmApp(bd,w){
+ const names=[T('cpu'),T('ram'),T('gpu'),T('net')];
+ bd.innerHTML='<div class="tm"></div>';const box=bd.firstChild;
+ const keys=['cpu','ram','gpu','net'];const hist={cpu:[],ram:[],gpu:[],net:[]};
+ keys.forEach((k,i)=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<div class="hd"><b>${names[i]}</b><span id="tv-${k}"></span></div><canvas id="tc-${k}" width="400" height="56"></canvas>`;box.appendChild(r)});
+ const pt=document.createElement('table');pt.className='proc';pt.innerHTML=`<tr><th>${T('pname')}</th><th>CPU</th><th>GPU</th><th>RAM</th></tr><tbody id="ptb"></tbody>`;box.appendChild(pt);
+ const cols={cpu:'#4d7cff',ram:'#00e0a4',gpu:'#ff7a18',net:'#c05cff'};
+ const cur={cpu:25,ram:38,gpu:30,net:10};
+ function step(){
+  cur.cpu=clamp(cur.cpu+(Math.random()-.5)*14,6,92);cur.gpu=clamp(cur.gpu+(Math.random()-.5)*14,5,95);cur.ram=clamp(cur.ram+(Math.random()-.5)*3,30,60);cur.net=clamp(cur.net+(Math.random()-.5)*18,2,95);
+  keys.forEach(k=>{const h=hist[k];h.push(cur[k]);if(h.length>60)h.shift();
+   const c=bd.querySelector('#tc-'+k);if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,400,56);x.strokeStyle=cols[k];x.fillStyle=cols[k]+'33';x.lineWidth=2;x.beginPath();
+   h.forEach((v,i)=>{const px=i*(400/59),py=56-v/100*52-2;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.lineTo((h.length-1)*(400/59),56);x.lineTo(0,56);x.fill();
+   let txt;if(k==='ram')txt=(cur.ram/100*16).toFixed(1)+' / 16 GB ('+Math.round(cur.ram)+'%)';else if(k==='gpu')txt=Math.round(cur.gpu)+'% · Tesla T4 · '+(cur.gpu/100*16).toFixed(1)+'/16 GB';else if(k==='net')txt=(cur.net/100*2500).toFixed(0)+' Mbps';else txt=Math.round(cur.cpu)+'% · Xeon';
+   bd.querySelector('#tv-'+k).textContent=txt});
+  const P=[['cloud-game.exe',.5,.6,.25],['stream-encoder.exe',.2,.3,.08],['explorer.exe',.05,0,.04],['system',.04,0,.03]];
+  bd.querySelector('#ptb').innerHTML=P.map(p=>`<tr><td>${p[0]}</td><td>${(cur.cpu*p[1]).toFixed(1)}%</td><td>${(cur.gpu*p[2]).toFixed(1)}%</td><td>${(cur.ram/100*16*p[3]*1000).toFixed(0)} MB</td></tr>`).join('');
+ }
+ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+ step();const iv=setInterval(step,800);w.stop=()=>clearInterval(iv);
+}
+// init
+saveC();showRemain();applyLang();
+</script>
+</body>
+</html>
