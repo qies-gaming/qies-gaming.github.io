@@ -77,3 +77,12 @@ body { background: var(--ds-page); }
 body { font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; color: #3a1f12; padding: 12px; box-sizing: border-box; }
 .file-card { max-width: 440px; margin: 0 auto; }
 .qg-lang { font: inherit; font-weight: 700; font-size: 14px; background: #fff; color: #3a1f12; border: 2px solid #3a1f12; border-radius: 999px; padding: 4px 12px; min-height: 36px; cursor: pointer; }
+
+.qg-end { background: linear-gradient(160deg, #1d1650, #3b2a8f); border: 3px solid #ffd400; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; max-width: 320px; box-shadow: 0 4px 18px rgba(0,0,0,.35); }
+.qg-end-trophy { font-size: 44px; line-height: 1.1; animation: qg-end-bounce 1.2s ease-in-out infinite; }
+.qg-end-stars { font-size: 18px; letter-spacing: 4px; }
+.qg-end h3 { margin: 0; font-size: 20px; color: #ffd400; }
+.qg-end p { margin: 0; font-size: 15px; }
+.qg-end-stats { font-weight: 700; }
+.qg-end-soon { font-size: 13px; color: #e6dcff; }
+@keyframes qg-end-bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
