@@ -131,10 +131,10 @@ if(inFrame||Q.get('embed')==='1')document.body.classList.add('embed');
 const TXT={
 en:{title:'HIGHWAY RIDER 3D',tag:'Realistic highway ride. Deep engine sound, pops and flames.',play:'RIDE',garage:'Garage',back:'Back',best:'Best',sound:'Sound',over:'Crashed',again:'Ride again',buy:'Buy',use:'Ride this',owned:'Owned',selected:'Selected',sub:'Subscribe',gift:'Support me',
 keys:'W / ↑ throttle · S / ↓ brake · A D / ← → steer · SPACE wheelie · SHIFT turbo · C camera · M mute · P pause · T day/sunset',
-speed:'Speed',accel:'Accel',sound2:'Sound',near:'NEAR MISS',wheelie:'WHEELIE',crash:'CRASH!',coinsE:'coins earned',dist:'Distance',score:'Score',slow:'Low-end mode on (60 fps)',turbo:'TURBO',gearUp:'',lowfps:'Switched to low-end mode for smoothness',cam1:'Rear camera',cam2:'First person',paused:'Paused',resume:'Resume',quit:'Main menu',camera:'Camera',rear:'Rear',first:'First person',snd:'Sound',on:'On',off:'Off',langS:'Language',gfx:'Graphics',time:'Time',day:'Day',sunset:'Sunset',fs:'Fullscreen',tgl:'Switch',bike:'Bike'},
+speed:'Speed',accel:'Accel',sound2:'Sound',near:'NEAR MISS',wheelie:'WHEELIE',crash:'CRASH!',coinsE:'coins earned',dist:'Distance',score:'Score',slow:'Low-end mode on (60 fps)',turbo:'TURBO',gearUp:'',lowfps:'Switched to low-end mode for smoothness',cam1:'Rear camera',cam2:'First person',paused:'Paused',resume:'Resume',quit:'Main menu',camera:'Camera',rear:'Rear',first:'First person',snd:'Sound',on:'On',off:'Off',langS:'Language',gfx:'Graphics',time:'Time',day:'Day',sunset:'Sunset',fs:'Fullscreen',tgl:'Switch',bike:'Bike',sty:'Sound style'},
 ar:{title:'سائق الأوتوستراد 3D',tag:'رحلة واقعية على الطريق السريع. صوت محرك عميق وفرقعة ولهب.',play:'انطلق',garage:'الكراج',back:'رجوع',best:'الأفضل',sound:'الصوت',over:'تحطمت!',again:'العب من جديد',buy:'شراء',use:'استخدم هذه',owned:'مملوكة',selected:'مختارة',sub:'اشترك',gift:'ادعمني',
 keys:'W / ↑ تسارع · S / ↓ فرامل · A D / ← → توجيه · مسافة: عجلة واحدة · SHIFT تيربو · C كاميرا · M كتم · P إيقاف · T نهار/غروب',
-speed:'السرعة',accel:'التسارع',sound2:'الصوت',near:'كاد يصطدم',wheelie:'ويلي',crash:'اصطدام!',coinsE:'عملة مكسوبة',dist:'المسافة',score:'النقاط',slow:'وضع الأجهزة الضعيفة (60 إطار)',turbo:'تيربو',lowfps:'تم التحويل لوضع الأجهزة الضعيفة',cam1:'كاميرا خلفية',cam2:'منظور أول',paused:'متوقف',resume:'متابعة',quit:'القائمة الرئيسية',camera:'الكاميرا',rear:'خلفية',first:'منظور أول',snd:'الصوت',on:'تشغيل',off:'كتم',langS:'اللغة',gfx:'الجودة',time:'الوقت',day:'نهار',sunset:'غروب',fs:'ملء الشاشة',tgl:'تبديل',bike:'الدراجة'}};
+speed:'السرعة',accel:'التسارع',sound2:'الصوت',near:'كاد يصطدم',wheelie:'ويلي',crash:'اصطدام!',coinsE:'عملة مكسوبة',dist:'المسافة',score:'النقاط',slow:'وضع الأجهزة الضعيفة (60 إطار)',turbo:'تيربو',lowfps:'تم التحويل لوضع الأجهزة الضعيفة',cam1:'كاميرا خلفية',cam2:'منظور أول',paused:'متوقف',resume:'متابعة',quit:'القائمة الرئيسية',camera:'الكاميرا',rear:'خلفية',first:'منظور أول',snd:'الصوت',on:'تشغيل',off:'كتم',langS:'اللغة',gfx:'الجودة',time:'الوقت',day:'نهار',sunset:'غروب',fs:'ملء الشاشة',tgl:'تبديل',bike:'الدراجة',sty:'نمط الصوت'}};
 let lang=(navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en';
 const T=k=>(TXT[lang][k]!==undefined?TXT[lang][k]:TXT.en[k]||k);
 /* ---------- save ---------- */
@@ -417,45 +417,49 @@ function audioInit(){
   AU.analyser=ctx.createAnalyser();AU.analyser.fftSize=512;comp.connect(AU.analyser);
   buildEngine(BIKES[save.sel]);
 }
-const HARM={i4:[1,.5,.34,.22,.1,.05],cross:[1,.55,.42,.2,.14,.06],twin:[1,.75,.45,.22,.1,.04],v4:[1,.5,.4,.3,.14,.08]};
+const STY=[null,
+ {en:'1 Cruiser V-twin',ar:'1 كروزر V-twin',harm:[1,.85,.5,.22,.1,.04],mult:1,pitch:1.3,scale:.6,lpB:300,lpS:1500,sat:1.3,sub:.9,hiN:0,det:.004,tone:'sine'},
+ {en:'2 Sport inline-4',ar:'2 سبورت 4 سلندر',harm:[1,.5,.36,.28,.18,.1,.06],mult:2,pitch:1.0,scale:1.0,lpB:700,lpS:4200,sat:1.1,sub:.35,hiN:.02,det:.003,tone:'sine'},
+ {en:'3 Raspy two-stroke',ar:'3 تو ستروك خشن',harm:[1,.8,.7,.6,.5,.4,.3,.22],mult:2,pitch:1.0,scale:.8,lpB:1100,lpS:3800,sat:2.2,sub:.25,hiN:.07,det:.006,tone:'triangle'}];
+if(!(save.snd>=1&&save.snd<=3))save.snd=2;
 function buildEngine(def){
   const ctx=AU.ctx;if(!ctx)return;
   if(AU.eng){try{AU.eng.stop()}catch(e){}}
+  const ST=STY[save.snd];
   const out=ctx.createGain();out.gain.value=0;
-  const sat=ctx.createWaveShaper();sat.curve=curve(1.15);sat.oversample='2x';
+  const sat=ctx.createWaveShaper();sat.curve=curve(ST.sat);sat.oversample='2x';
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.Q.value=.6;lp.frequency.value=700;
-  const lp2=ctx.createBiquadFilter();lp2.type='lowpass';lp2.Q.value=.5;lp2.frequency.value=3200;
+  const lp2=ctx.createBiquadFilter();lp2.type='lowpass';lp2.Q.value=.5;lp2.frequency.value=ST.lpB+ST.lpS;
   sat.connect(lp);lp.connect(lp2);lp2.connect(out);
-  const hs=HARM[def.engine]||HARM.i4;const parts=[];
-  hs.forEach((a,i)=>{const o=ctx.createOscillator();o.type='sine';const g=ctx.createGain();g.gain.value=a*.42;o.connect(g);g.connect(sat);parts.push({o,k:i+1,g})});
-  // crank-rate body (half firing rate) and a soft low sub
-  const sub=ctx.createOscillator();sub.type='sine';const sg=ctx.createGain();sg.gain.value=def.engine==='twin'?.7:.5;sub.connect(sg);sg.connect(sat);
-  const sub2=ctx.createOscillator();sub2.type='triangle';const sg2=ctx.createGain();sg2.gain.value=.22;sub2.connect(sg2);sg2.connect(sat);
-  // soft intake / air noise, low-passed only
+  const parts=[];
+  ST.harm.forEach((a,i)=>{for(const dt of[0,ST.det]){const o=ctx.createOscillator();o.type=i===0?'sine':ST.tone;o.detune.value=dt*1200*(dt?1:0);const g=ctx.createGain();g.gain.value=a*.3;o.connect(g);g.connect(sat);parts.push({o,k:i+1,g})}});
+  const sub=ctx.createOscillator();sub.type='sine';const sg=ctx.createGain();sg.gain.value=ST.sub*.5;sub.connect(sg);sg.connect(sat);
+  const sub2=ctx.createOscillator();sub2.type='triangle';const sg2=ctx.createGain();sg2.gain.value=ST.sub*.22;sub2.connect(sg2);sg2.connect(sat);
   const ns=ctx.createBufferSource();ns.buffer=AU.noise;ns.loop=true;const nf=ctx.createBiquadFilter();nf.type='lowpass';nf.Q.value=.4;nf.frequency.value=500;const ng=ctx.createGain();ng.gain.value=0;
   ns.connect(nf);nf.connect(ng);ng.connect(out);
-  // turbo whistle (quiet sine)
+  // smooth band-limited hiss for the raspy style (no pulses, no tremolo)
+  const hs=ctx.createBufferSource();hs.buffer=AU.noise;hs.loop=true;const hf=ctx.createBiquadFilter();hf.type='bandpass';hf.Q.value=.8;hf.frequency.value=2200;const hg=ctx.createGain();hg.gain.value=0;hs.connect(hf);hf.connect(hg);hg.connect(out);
   const tw=ctx.createOscillator();tw.type='sine';const twg=ctx.createGain();twg.gain.value=0;tw.connect(twg);twg.connect(out);
   out.connect(AU.master);
-  parts.forEach(x=>x.o.start());[sub,sub2,ns,tw].forEach(n=>n.start());
+  parts.forEach(x=>x.o.start());[sub,sub2,ns,hs,tw].forEach(n=>n.start());
   AU.sm={rpm:1300,thr:0,boost:0};
-  AU.eng={parts,sub,sub2,lp,lp2,nf,ng,out,tw,twg,def,stop(){parts.forEach(x=>{try{x.o.stop()}catch(e){}});[sub,sub2,ns,tw].forEach(n=>{try{n.stop()}catch(e){}});out.disconnect()}};
+  AU.eng={parts,sub,sub2,lp,lp2,nf,ng,hf,hg,out,tw,twg,def,ST,stop(){parts.forEach(x=>{try{x.o.stop()}catch(e){}});[sub,sub2,ns,hs,tw].forEach(n=>{try{n.stop()}catch(e){}});out.disconnect()}};
 }
 function audioUpdate(rpm,thr,boost,dt){
-  const E=AU.eng;if(!E||!AU.ctx)return;const t=AU.ctx.currentTime,d=E.def,S=AU.sm;
-  // extra smoothing so sound glides, never jumps
+  const E=AU.eng;if(!E||!AU.ctx)return;const t=AU.ctx.currentTime,d=E.def,S=AU.sm,ST=E.ST;
   const kr=1-Math.exp(-dt*7),kt=1-Math.exp(-dt*4);
-  S.rpm+=(rpm-S.rpm)*kr;S.thr+=(thr-S.thr)*kt;S.boost+=(boost-S.boost)*kt;
-  const r=S.rpm;const rn=Math.min(1,Math.max(0,(r-1200)/(13000-1200)));
-  const f=Math.max(18,r/60*(d.cyl/2)*d.pitch*1.0);
+  const ar=1300+(rpm-1300)*ST.scale;
+  S.rpm+=(ar-S.rpm)*kr;S.thr+=(thr-S.thr)*kt;S.boost+=(boost-S.boost)*kt;
+  const r=S.rpm;const rn=Math.min(1,Math.max(0,(r-1200)/(13000*ST.scale-1200)));
+  const f=Math.max(16,r/60*ST.mult*(ST.pitch*(.88+.12*d.pitch)));
   const tc=.09;
   E.parts.forEach(x=>x.o.frequency.setTargetAtTime(f*x.k,t,tc));
   E.sub.frequency.setTargetAtTime(f*.5,t,tc);E.sub2.frequency.setTargetAtTime(f*.5,t,tc);
-  const base=d.engine==='twin'?380:520;
-  E.lp.frequency.setTargetAtTime(base+rn*2300+S.thr*900,t,.1);
+  E.lp.frequency.setTargetAtTime(ST.lpB+rn*ST.lpS+S.thr*700,t,.1);
   E.nf.frequency.setTargetAtTime(260+rn*700,t,.1);
   E.ng.gain.setTargetAtTime(.02+.07*S.thr*(.3+rn),t,.12);
-  E.out.gain.setTargetAtTime(.36+.2*S.thr+.1*rn,t,.1);
+  E.hf.frequency.setTargetAtTime(1800+rn*2400,t,.1);E.hg.gain.setTargetAtTime(ST.hiN*(.3+.7*S.thr)*(.4+rn),t,.12);
+  E.out.gain.setTargetAtTime(.38+.18*S.thr+.08*rn,t,.1);
   E.twg.gain.setTargetAtTime(d.turbo?(.004+.012*S.thr*rn+.03*S.boost):0,t,.15);
   E.tw.frequency.setTargetAtTime(1100+rn*2000+S.boost*900,t,.15);
 }
@@ -820,9 +824,10 @@ function renderSettings(){
    ['lang',T('langS'),lang==='ar'?'العربية':'English'],
    ['gfx',T('gfx'),save.low?'60 FPS':'HD'],
    ['tod',T('time'),save.tod==='day'?T('day'):T('sunset')],
-   ['fs',T('fs'),'']];
+   ['fs',T('fs'),''],
+   ['sty',T('sty'),STY[save.snd][lang==='ar'?'ar':'en']]];
   ['settingsMenu','settingsPause'].forEach(id=>{const c=$(id);c.innerHTML='';items.forEach(it=>{if(it[0]==='fs'&&$('fsBtn').style.display==='none')return;const b=document.createElement('button');b.className='btn';b.innerHTML=it[1]+(it[2]?'<small>'+it[2]+'</small>':'');b.onclick=()=>{audioInit();
-    if(it[0]==='cam')setCamMode(1-G.cam);else if(it[0]==='snd')setMuted(!AU.muted);else if(it[0]==='lang')$('langBtn').click();else if(it[0]==='gfx')$('qualBtn').click();else if(it[0]==='tod')$('todBtn').click();else if(it[0]==='fs')$('fsBtn').click();
+    if(it[0]==='cam')setCamMode(1-G.cam);else if(it[0]==='snd')setMuted(!AU.muted);else if(it[0]==='lang')$('langBtn').click();else if(it[0]==='gfx')$('qualBtn').click();else if(it[0]==='tod')$('todBtn').click();else if(it[0]==='fs')$('fsBtn').click();else if(it[0]==='sty'){save.snd=save.snd%3+1;persist();if(AU.ctx)buildEngine(B.def);G.rev=2.6}
     renderSettings()};c.appendChild(b)})});
 }
 function renderBikeSel(){const d=BIKES[save.sel];$('bikeInfo').innerHTML='<b>'+d.name+'</b><span class="small">'+d.desc+' · '+d.vmax+' km/h</span>'}
