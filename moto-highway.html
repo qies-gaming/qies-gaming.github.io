@@ -54,6 +54,26 @@ body.touch #touch{display:block}
 #support a{pointer-events:auto;color:#ffd23f;margin:0 8px;text-decoration:none}
 body.embed #support{display:none}
 [dir=rtl] .panel{direction:rtl}
+
+#bar .more{display:none!important}
+body:not(.playing) .hud{visibility:hidden}
+#bar{display:none;top:58px;gap:6px}
+body.playing #bar{display:flex}
+#bar .btn{width:38px;height:38px;padding:0;border-radius:50%;font-size:16px;opacity:.8}
+#mute span{display:none}
+#menu{justify-content:flex-start;padding-left:max(18px,5vw);background:linear-gradient(90deg,#000d 0%,#0009 35%,#0000 70%)}
+#pause{background:#000a}
+.mainpanel{max-width:400px;text-align:center;background:#0b0e16d9;backdrop-filter:blur(6px)}
+.mainpanel .big{width:100%;font-size:24px;padding:14px;margin:8px 0}
+.mainpanel .wide{width:100%;margin:6px 0}
+.btn.sm{padding:8px 12px;font-size:16px}
+.bikesel{display:flex;align-items:center;gap:8px;margin:8px 0;background:#ffffff10;border-radius:12px;padding:6px}
+#bikeInfo{flex:1;font-size:14px}#bikeInfo b{font-size:18px;display:block}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.settings .btn{font-size:13px;padding:9px 6px;text-align:center;line-height:1.25}
+.settings .btn small{display:block;opacity:.7;font-weight:600;font-size:11px}
+@media (max-width:760px){#menu{justify-content:center;padding-left:12px;background:#000b}}
+@media (max-height:460px){.mainpanel{padding:10px}.mainpanel h1{font-size:20px}.mainpanel .big{font-size:18px;padding:8px;margin:4px 0}.keys,.mainpanel p.small{display:none}.settings{margin:4px 0}.settings .btn{padding:5px}.bikesel{margin:4px 0}.btn.wide{padding:6px}}
 @media (max-width:700px){#speedo .spd{font-size:40px}#rpmbar{width:150px}.panel h1{font-size:26px}}
 </style>
 </head>
@@ -64,19 +84,28 @@ body.embed #support{display:none}
 <div class="hud" id="popup"></div><div class="hud" id="toast"></div>
 <div id="bar">
 <button class="btn" id="mute">🔊 <span data-t="sound">Sound</span></button>
-<button class="btn" id="camBtn">📷 C</button>
+<button class="btn more" id="camBtn">📷 C</button>
 <button class="btn" id="pauseBtn">⏸</button>
-<button class="btn" id="langBtn">AR</button>
-<button class="btn" id="qualBtn">HD</button>
-<button class="btn" id="todBtn">☀</button>
-<button class="btn" id="fsBtn">⛶</button>
+<button class="btn more" id="langBtn">AR</button>
+<button class="btn more" id="qualBtn">HD</button>
+<button class="btn more" id="todBtn">☀</button>
+<button class="btn more" id="fsBtn">⛶</button>
 </div>
-<div class="screen show" id="menu"><div class="panel">
+<div class="screen show" id="menu"><div class="panel mainpanel">
 <h1>🏍️ <span data-t="title">HIGHWAY RIDER 3D</span></h1>
-<p data-t="tag">Realistic highway ride. Deep engine sound, pops and flames.</p>
-<div class="row"><button class="btn pri" id="playBtn" style="font-size:22px;padding:14px 34px" data-t="play">RIDE</button><button class="btn" id="garageBtn" data-t="garage">Garage</button></div>
-<p>🪙 <b id="menuCoins">0</b> &nbsp; | &nbsp; <span data-t="best">Best</span>: <b id="menuBest">0</b></p>
+<p class="small" data-t="tag">Realistic highway ride.</p>
+<button class="btn pri big" id="playBtn" data-t="play">RIDE</button>
+<div class="bikesel"><button class="btn sm" id="bikePrev">◀</button><div id="bikeInfo"></div><button class="btn sm" id="bikeNext">▶</button></div>
+<button class="btn wide" id="garageBtn">🛠 <span data-t="garage">Garage</span></button>
+<div class="settings" id="settingsMenu"></div>
+<p class="small">🪙 <b id="menuCoins">0</b> &nbsp;|&nbsp; <span data-t="best">Best</span>: <b id="menuBest">0</b></p>
 <div class="keys" data-t="keys"></div>
+</div></div>
+<div class="screen" id="pause"><div class="panel mainpanel">
+<h1 data-t="paused">Paused</h1>
+<button class="btn pri big" id="resumeBtn" data-t="resume">Resume</button>
+<div class="settings" id="settingsPause"></div>
+<button class="btn wide" id="quitBtn" data-t="quit">Main menu</button>
 </div></div>
 <div class="screen" id="garage"><div class="panel">
 <h1 data-t="garage">Garage</h1>
@@ -102,10 +131,10 @@ if(inFrame||Q.get('embed')==='1')document.body.classList.add('embed');
 const TXT={
 en:{title:'HIGHWAY RIDER 3D',tag:'Realistic highway ride. Deep engine sound, pops and flames.',play:'RIDE',garage:'Garage',back:'Back',best:'Best',sound:'Sound',over:'Crashed',again:'Ride again',buy:'Buy',use:'Ride this',owned:'Owned',selected:'Selected',sub:'Subscribe',gift:'Support me',
 keys:'W / ↑ throttle · S / ↓ brake · A D / ← → steer · SPACE wheelie · SHIFT turbo · C camera · M mute · P pause · T day/sunset',
-speed:'Speed',accel:'Accel',sound2:'Sound',near:'NEAR MISS',wheelie:'WHEELIE',crash:'CRASH!',coinsE:'coins earned',dist:'Distance',score:'Score',slow:'Low-end mode on (60 fps)',turbo:'TURBO',gearUp:'',lowfps:'Switched to low-end mode for smoothness',cam1:'Rear camera',cam2:'First person'},
+speed:'Speed',accel:'Accel',sound2:'Sound',near:'NEAR MISS',wheelie:'WHEELIE',crash:'CRASH!',coinsE:'coins earned',dist:'Distance',score:'Score',slow:'Low-end mode on (60 fps)',turbo:'TURBO',gearUp:'',lowfps:'Switched to low-end mode for smoothness',cam1:'Rear camera',cam2:'First person',paused:'Paused',resume:'Resume',quit:'Main menu',camera:'Camera',rear:'Rear',first:'First person',snd:'Sound',on:'On',off:'Off',langS:'Language',gfx:'Graphics',time:'Time',day:'Day',sunset:'Sunset',fs:'Fullscreen',tgl:'Switch',bike:'Bike'},
 ar:{title:'سائق الأوتوستراد 3D',tag:'رحلة واقعية على الطريق السريع. صوت محرك عميق وفرقعة ولهب.',play:'انطلق',garage:'الكراج',back:'رجوع',best:'الأفضل',sound:'الصوت',over:'تحطمت!',again:'العب من جديد',buy:'شراء',use:'استخدم هذه',owned:'مملوكة',selected:'مختارة',sub:'اشترك',gift:'ادعمني',
 keys:'W / ↑ تسارع · S / ↓ فرامل · A D / ← → توجيه · مسافة: عجلة واحدة · SHIFT تيربو · C كاميرا · M كتم · P إيقاف · T نهار/غروب',
-speed:'السرعة',accel:'التسارع',sound2:'الصوت',near:'كاد يصطدم',wheelie:'ويلي',crash:'اصطدام!',coinsE:'عملة مكسوبة',dist:'المسافة',score:'النقاط',slow:'وضع الأجهزة الضعيفة (60 إطار)',turbo:'تيربو',lowfps:'تم التحويل لوضع الأجهزة الضعيفة',cam1:'كاميرا خلفية',cam2:'منظور أول'}};
+speed:'السرعة',accel:'التسارع',sound2:'الصوت',near:'كاد يصطدم',wheelie:'ويلي',crash:'اصطدام!',coinsE:'عملة مكسوبة',dist:'المسافة',score:'النقاط',slow:'وضع الأجهزة الضعيفة (60 إطار)',turbo:'تيربو',lowfps:'تم التحويل لوضع الأجهزة الضعيفة',cam1:'كاميرا خلفية',cam2:'منظور أول',paused:'متوقف',resume:'متابعة',quit:'القائمة الرئيسية',camera:'الكاميرا',rear:'خلفية',first:'منظور أول',snd:'الصوت',on:'تشغيل',off:'كتم',langS:'اللغة',gfx:'الجودة',time:'الوقت',day:'نهار',sunset:'غروب',fs:'ملء الشاشة',tgl:'تبديل',bike:'الدراجة'}};
 let lang=(navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en';
 const T=k=>(TXT[lang][k]!==undefined?TXT[lang][k]:TXT.en[k]||k);
 /* ---------- save ---------- */
@@ -388,52 +417,58 @@ function audioInit(){
   AU.analyser=ctx.createAnalyser();AU.analyser.fftSize=512;comp.connect(AU.analyser);
   buildEngine(BIKES[save.sel]);
 }
+const HARM={i4:[1,.5,.34,.22,.1,.05],cross:[1,.55,.42,.2,.14,.06],twin:[1,.75,.45,.22,.1,.04],v4:[1,.5,.4,.3,.14,.08]};
 function buildEngine(def){
   const ctx=AU.ctx;if(!ctx)return;
   if(AU.eng){try{AU.eng.stop()}catch(e){}}
-  const wave=mkWave(ctx,def.engine);
   const out=ctx.createGain();out.gain.value=0;
-  const ws=ctx.createWaveShaper();ws.curve=curve(def.engine==='twin'?3.2:2.4);ws.oversample='2x';
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.Q.value=2.2;lp.frequency.value=600;
-  const o1=ctx.createOscillator(),o2=ctx.createOscillator(),sub=ctx.createOscillator();
-  o1.setPeriodicWave(wave);o2.setPeriodicWave(wave);sub.type='triangle';
-  const g1=ctx.createGain(),g2=ctx.createGain(),gs=ctx.createGain();g1.gain.value=.5;g2.gain.value=.32;gs.gain.value=.55;
-  o1.connect(g1);o2.connect(g2);sub.connect(gs);g1.connect(ws);g2.connect(ws);gs.connect(ws);ws.connect(lp);lp.connect(out);
-  // intake / roar noise
-  const ns=ctx.createBufferSource();ns.buffer=AU.noise;ns.loop=true;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.value=500;const ng=ctx.createGain();ng.gain.value=0;
-  ns.connect(bp);bp.connect(ng);ng.connect(out);
-  // exhaust rasp: AM at firing rate
-  const am=ctx.createOscillator();am.frequency.value=30;const amg=ctx.createGain();amg.gain.value=.12;am.connect(amg);amg.connect(g1.gain);
-  // turbo whistle
+  const sat=ctx.createWaveShaper();sat.curve=curve(1.15);sat.oversample='2x';
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.Q.value=.6;lp.frequency.value=700;
+  const lp2=ctx.createBiquadFilter();lp2.type='lowpass';lp2.Q.value=.5;lp2.frequency.value=3200;
+  sat.connect(lp);lp.connect(lp2);lp2.connect(out);
+  const hs=HARM[def.engine]||HARM.i4;const parts=[];
+  hs.forEach((a,i)=>{const o=ctx.createOscillator();o.type='sine';const g=ctx.createGain();g.gain.value=a*.42;o.connect(g);g.connect(sat);parts.push({o,k:i+1,g})});
+  // crank-rate body (half firing rate) and a soft low sub
+  const sub=ctx.createOscillator();sub.type='sine';const sg=ctx.createGain();sg.gain.value=def.engine==='twin'?.7:.5;sub.connect(sg);sg.connect(sat);
+  const sub2=ctx.createOscillator();sub2.type='triangle';const sg2=ctx.createGain();sg2.gain.value=.22;sub2.connect(sg2);sg2.connect(sat);
+  // soft intake / air noise, low-passed only
+  const ns=ctx.createBufferSource();ns.buffer=AU.noise;ns.loop=true;const nf=ctx.createBiquadFilter();nf.type='lowpass';nf.Q.value=.4;nf.frequency.value=500;const ng=ctx.createGain();ng.gain.value=0;
+  ns.connect(nf);nf.connect(ng);ng.connect(out);
+  // turbo whistle (quiet sine)
   const tw=ctx.createOscillator();tw.type='sine';const twg=ctx.createGain();twg.gain.value=0;tw.connect(twg);twg.connect(out);
   out.connect(AU.master);
-  [o1,o2,sub,ns,am,tw].forEach(n=>n.start());
-  AU.eng={o1,o2,sub,lp,bp,ng,out,tw,twg,am,def,stop(){[o1,o2,sub,ns,am,tw].forEach(n=>{try{n.stop()}catch(e){}});out.disconnect()}};
+  parts.forEach(x=>x.o.start());[sub,sub2,ns,tw].forEach(n=>n.start());
+  AU.sm={rpm:1300,thr:0,boost:0};
+  AU.eng={parts,sub,sub2,lp,lp2,nf,ng,out,tw,twg,def,stop(){parts.forEach(x=>{try{x.o.stop()}catch(e){}});[sub,sub2,ns,tw].forEach(n=>{try{n.stop()}catch(e){}});out.disconnect()}};
 }
 function audioUpdate(rpm,thr,boost,dt){
-  const E=AU.eng;if(!E||!AU.ctx)return;const t=AU.ctx.currentTime,d=E.def;
-  const rn=Math.min(1,Math.max(0,(rpm-1200)/(13000-1200)));
-  const f=rpm/60*(d.cyl/2)*d.pitch;
-  E.o1.frequency.setTargetAtTime(f,t,.025);E.o2.frequency.setTargetAtTime(f*(d.engine==='cross'?1.5:1.004),t,.025);E.sub.frequency.setTargetAtTime(Math.max(18,f*.5),t,.03);
-  E.am.frequency.setTargetAtTime(Math.max(8,f*.5),t,.05);
-  const cut=(d.engine==='twin'?500:700)+rn*(d.engine==='twin'?2800:5200)+thr*1800;
-  E.lp.frequency.setTargetAtTime(cut,t,.04);
-  E.bp.frequency.setTargetAtTime(250+rn*1800,t,.05);
-  E.ng.gain.setTargetAtTime((.05+.28*thr)*(.4+rn),t,.05);
-  E.out.gain.setTargetAtTime(.34+.22*thr+.12*rn,t,.04);
-  E.twg.gain.setTargetAtTime(d.turbo?(.02+.05*thr*rn+.09*boost):0,t,.08);
-  E.tw.frequency.setTargetAtTime(900+rn*2500+boost*1500,t,.08);
+  const E=AU.eng;if(!E||!AU.ctx)return;const t=AU.ctx.currentTime,d=E.def,S=AU.sm;
+  // extra smoothing so sound glides, never jumps
+  const kr=1-Math.exp(-dt*7),kt=1-Math.exp(-dt*4);
+  S.rpm+=(rpm-S.rpm)*kr;S.thr+=(thr-S.thr)*kt;S.boost+=(boost-S.boost)*kt;
+  const r=S.rpm;const rn=Math.min(1,Math.max(0,(r-1200)/(13000-1200)));
+  const f=Math.max(18,r/60*(d.cyl/2)*d.pitch*1.0);
+  const tc=.09;
+  E.parts.forEach(x=>x.o.frequency.setTargetAtTime(f*x.k,t,tc));
+  E.sub.frequency.setTargetAtTime(f*.5,t,tc);E.sub2.frequency.setTargetAtTime(f*.5,t,tc);
+  const base=d.engine==='twin'?380:520;
+  E.lp.frequency.setTargetAtTime(base+rn*2300+S.thr*900,t,.1);
+  E.nf.frequency.setTargetAtTime(260+rn*700,t,.1);
+  E.ng.gain.setTargetAtTime(.02+.07*S.thr*(.3+rn),t,.12);
+  E.out.gain.setTargetAtTime(.36+.2*S.thr+.1*rn,t,.1);
+  E.twg.gain.setTargetAtTime(d.turbo?(.004+.012*S.thr*rn+.03*S.boost):0,t,.15);
+  E.tw.frequency.setTargetAtTime(1100+rn*2000+S.boost*900,t,.15);
 }
 function sfxNoise(dur,freq,q,gain,type,sweepTo){const ctx=AU.ctx;if(!ctx)return;const t=ctx.currentTime;
   const s=ctx.createBufferSource();s.buffer=AU.noise;const f=ctx.createBiquadFilter();f.type=type||'bandpass';f.frequency.setValueAtTime(freq,t);if(sweepTo)f.frequency.exponentialRampToValueAtTime(sweepTo,t+dur);f.Q.value=q;
   const g=ctx.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(AU.master);s.start(t,Math.random(),dur+.05)}
 function sfxPop(strength){const ctx=AU.ctx;if(!ctx)return;const t=ctx.currentTime;
-  sfxNoise(.07+Math.random()*.05,160+Math.random()*500,1.3,.9*strength,'bandpass');
-  sfxNoise(.03,2200,.8,.35*strength,'highpass');
-  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(130+Math.random()*60,t);o.frequency.exponentialRampToValueAtTime(40,t+.09);g.gain.setValueAtTime(.9*strength,t);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+.13)}
-function sfxShift(){const ctx=AU.ctx;if(!ctx)return;sfxNoise(.09,900,2,.35,'bandpass');const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(70,t+.06);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+.1)}
-function sfxWhoosh(){sfxNoise(.9,400,.7,.5,'bandpass',3500)}
-function sfxBlowoff(){sfxNoise(.45,6000,.6,.4,'highpass')}
+  const s=Math.min(1,strength);
+  sfxNoise(.14+Math.random()*.06,140+Math.random()*160,.7,.22*s,'lowpass');
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(110+Math.random()*30,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.3*s,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+.18)}
+function sfxShift(){sfxNoise(.08,300,.5,.1,'lowpass')}
+function sfxWhoosh(){sfxNoise(1.0,300,.5,.18,'lowpass',1800)}
+function sfxBlowoff(){sfxNoise(.5,2500,.5,.12,'lowpass',900)}
 function sfxCoin(){const ctx=AU.ctx;if(!ctx)return;const t=ctx.currentTime;for(const [i,fr] of [[0,988],[.07,1319]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(0,t+i);g.gain.linearRampToValueAtTime(.16,t+i+.01);g.gain.exponentialRampToValueAtTime(.001,t+i+.18);o.connect(g);g.connect(AU.master);o.start(t+i);o.stop(t+i+.2)}}
 function sfxCrash(){sfxNoise(.6,300,.5,1.2,'lowpass',60);sfxNoise(.25,3000,.8,.5,'bandpass')}
 function sfxNear(){const ctx=AU.ctx;if(!ctx)return;sfxNoise(.35,1200,1,.35,'bandpass',300)}
@@ -540,7 +575,7 @@ function revBlip(){G.rev=1.2}
 $('buyBtn').onclick=()=>{const d=BIKES[garSel];audioInit();
   if(!save.owned.includes(garSel)){if(save.coins<d.cost)return;save.coins-=d.cost;save.owned.push(garSel);sfxCoin()}
   save.sel=garSel;persist();renderGarage();updateMenu();revBlip()};
-function showScreen(id){['menu','garage','over'].forEach(s=>$(s).classList.toggle('show',s===id))}
+function showScreen(id){['menu','garage','over','pause'].forEach(s=>$(s).classList.toggle('show',s===id))}
 function openGarage(){G.state='garage';G.wheelie=0;G.lean=0;G.vx=0;garSel=save.sel;showScreen('garage');mountBike(garSel);resetRide(true);renderGarage();updateMenu()}
 /* ---------- ride control ---------- */
 function resetRide(keepBike){
@@ -559,11 +594,11 @@ function spawnTraffic(t,init,i){
 function startRide(){
   audioInit();
   if(B.id!==save.sel){mountBike(save.sel)}
-  resetRide();G.state='play';showScreen(null);$('over').classList.remove('show');showScreen('none');
+  resetRide();G.state='play';document.body.classList.add('playing');setCamMode(G.cam);showScreen(null);$('over').classList.remove('show');showScreen('none');
   canvas.focus();toast(T('cam'+(G.cam+1)));
 }
 function endRide(){
-  G.state='over';sfxCrash();
+  G.state='over';document.body.classList.remove('playing');sfxCrash();
   const gain=Math.floor(G.dist/60)+G.coins;
   save.coins+=0;persist();
   const sc=Math.floor(G.score);if(sc>save.best)save.best=sc;persist();
@@ -585,7 +620,7 @@ function update(dt){
   G.time+=dt;const def=B.def;const inp=G.state==='play'?inputs():{gas:0,brk:0,steer:0,wh:0,bo:0};
   const vmaxBase=def.vmax/3.6;const boosting=inp.bo&&G.boostMeter>.02&&G.v>10&&G.state==='play';
   if(boosting&&!G.boostOn){sfxWhoosh();toast(T('turbo'))}
-  if(!boosting&&G.boostOn){sfxBlowoff();if(G.rpm>5000){G.popQ.push(.05,.15,.28);}}
+  if(!boosting&&G.boostOn){sfxBlowoff();if(G.rpm>6000){G.popQ.push(.12);}}
   G.boostOn=boosting;G.boostMeter=Math.max(0,Math.min(1,G.boostMeter+(boosting?-.28:.09)*dt));
   G.boost+=((boosting?1:0)-G.boost)*Math.min(1,dt*4);
   const vmax=vmaxBase*(1+.14*G.boost);
@@ -619,26 +654,26 @@ function update(dt){
     const idle=1300,red=13000;let g=G.gear;
     const gm=vmaxBase*GM[g-1];
     if(G.shiftT>0){G.shiftT-=dt}
-    else if(g<6&&G.v>vmaxBase*GM[g-1]*.97&&G.state==='play'){G.gear++;G.shiftT=.2;sfxShift();if(AU.ctx&&def.pop>0&&G.thr>.6){G.popQ.push(.03,.09)}}
+    else if(g<6&&G.v>vmaxBase*GM[g-1]*.97&&G.state==='play'){G.gear++;G.shiftT=.2;sfxShift();}
     else if(g>1&&G.v<vmaxBase*GM[g-2]*.78){G.gear--;G.shiftT=.12;sfxShift()}
     const gr=Math.min(1.05,G.v/(vmaxBase*GM[G.gear-1]));
     let rt=idle+gr*(red*.96-idle);
     if(G.state!=='play'){rt=idle+(G.thr>.1?G.thr*(G.rev>0?8200:0):0)}
     else if(G.v<2&&inp.gas)rt=idle+G.thr*9000; // rev on spot
-    if(G.shiftT>0)rt*=.82;
+    if(G.shiftT>0)rt*=.9;
     G.rpm+=(rt-G.rpm)*Math.min(1,dt*(G.thr>.2?9:5));
     if(G.rpm<idle)G.rpm=idle;
     // pops on release
-    if(G.lastThr>.6&&G.thr<.25&&G.rpm>5500&&AU.ctx){const n=2+Math.floor(Math.random()*5*def.pop),k=.35*def.pop;for(let i=0;i<n;i++)G.popQ.push(.04+Math.random()*.5)}
+    if(G.lastThr>.6&&G.thr<.25&&G.rpm>5500&&AU.ctx){const n=1+Math.floor(Math.random()*2*def.pop);for(let i=0;i<n;i++)G.popQ.push(.08+i*.18+Math.random()*.1)}
     G.lastThr=G.thr;
-    if(G.state==='play'&&!inp.gas&&G.rpm>6500&&G.thr<.1&&Math.random()<dt*3*def.pop)G.popQ.push(.01);
-    for(let i=G.popQ.length-1;i>=0;i--){G.popQ[i]-=dt;if(G.popQ[i]<=0){G.popQ.splice(i,1);sfxPop(.55*def.pop+.2);flamePop(def.pop)}}
+    
+    for(let i=G.popQ.length-1;i>=0;i--){G.popQ[i]-=dt;if(G.popQ[i]<=0){G.popQ.splice(i,1);sfxPop(.35*def.pop+.2);flamePop(def.pop)}}
     if(AU.ctx)audioUpdate(G.rpm,effThr,G.boost,dt);
   }
   // wheels
   const ws=G.v*dt/.33;B.rearW.rotation.x-=ws;B.frontW.rotation.x-=ws;
   // bike transform
-  B.root.position.set(G.state==='play'||G.state==='menu'?G.x:0,0,0);
+  B.root.position.set(G.state==='play'?G.x:0,0,0);
   B.root.rotation.set(0,-G.vx*.012+(G.spin*Math.sin(G.spin*9)*.25),G.lean+(G.spin*Math.sin(G.spin*14)*.1),'ZYX');
   B.pivot.rotation.x=G.wheelie+Math.sin(G.time*60)*.0015*G.v/20;
   B.rider.rotation.z=-G.lean*.35;B.rider.rotation.x=G.wheelie*.5+(G.v>40?.0:0);B.rider.position.y=.98+(G.v>60?-.02:0);
@@ -681,7 +716,7 @@ function update(dt){
     }
   }
   if(G.state==='garage'||G.state==='over'||G.state==='menu'){/* hide traffic in garage */}
-  TRAF.forEach(t=>t.g.visible=(G.state==='play'||G.state==='menu')&&t.active);
+  TRAF.forEach(t=>t.g.visible=G.state==='play'&&t.active);
   COINS.forEach(c=>{if(G.state!=='play')c.m.visible=false});
   B.root.visible=G.inv<=0||Math.floor(G.time*14)%2===0;
 }
@@ -691,8 +726,10 @@ function updateCamera(dt){
   if(G.cam===1)fov+=6;
   if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}
   const sh=G.shake;if(G.shake>0)G.shake=Math.max(0,G.shake-dt*1.8);
-  if(G.state==='garage'){
-    scene.add(camera);const a=G.time*.5;camera.position.set(Math.sin(a)*3.4,1.3,Math.cos(a)*3.4);camera.lookAt(0,.35,0);B.root.position.x=0;return}
+  const wide=innerWidth/innerHeight>1.15;
+  if(G.state==='menu'&&wide){if(!G.vo){camera.setViewOffset(innerWidth,innerHeight,-innerWidth*.2,0,innerWidth,innerHeight);G.vo=1}}else if(G.vo){camera.clearViewOffset();G.vo=0}
+  if(G.state==='garage'||G.state==='menu'){
+    if(camera.parent!==scene){scene.add(camera);camera.add(speedLines)}B.hel.visible=true;B.ws.visible=true;const a=G.time*.5;camera.position.set(Math.sin(a)*3.4,1.3,Math.cos(a)*3.4);camera.lookAt(0,.35,0);B.root.position.x=0;return}
   if(G.cam===0){
     camera.position.set(G.x*.82+(Math.random()-.5)*sh*.3,1.6+G.wheelie*1.4+(Math.random()-.5)*sh*.3+sp*.08,4.1+G.wheelie*1.5+sp*.6);
     camera.lookAt(G.x*.55,1.15+G.wheelie*.5,-9);camera.rotation.z+=-G.lean*.12;
@@ -747,11 +784,13 @@ canvas.addEventListener('pointerdown',()=>{canvas.focus();audioInit()});
 let paused=false,prevState='play';
 function togglePause(force){
   if(G.state!=='play'&&!paused)return;
-  paused=force===true?true:!paused;$('pauseBtn').textContent=paused?'▶':'⏸';
+  paused=force===true?true:!paused;
   if(AU.ctx)paused?AU.ctx.suspend():AU.ctx.resume();
-  if(paused)toast('⏸');else toastEl.style.opacity=0;
+  if(paused){showScreen('pause');renderSettings()}else showScreen('none');
 }
-$('pauseBtn').onclick=()=>togglePause();
+function quitToMenu(){paused=false;if(AU.ctx)AU.ctx.resume();document.body.classList.remove('playing');G.state='menu';showScreen('menu');mountBike(save.sel);resetRide();setCamMode(G.cam);updateMenu();renderSettings();renderBikeSel()}
+$('resumeBtn').onclick=()=>togglePause();$('quitBtn').onclick=quitToMenu;
+$('pauseBtn').onclick=()=>togglePause();$('pauseBtn').textContent='☰';
 $('mute').onclick=()=>{audioInit();setMuted(!AU.muted)};
 $('camBtn').onclick=()=>{if(G.state==='play'){setCamMode(1-G.cam);toast(T('cam'+(G.cam+1)))}else setCamMode(1-G.cam)};
 $('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang()};
@@ -761,7 +800,7 @@ $('fsBtn').onclick=()=>{const d=document.documentElement;try{if(document.fullscr
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsBtn').style.display='none';
 $('playBtn').onclick=startRide;$('againBtn').onclick=startRide;
 $('garageBtn').onclick=()=>{audioInit();openGarage()};$('overGarage').onclick=()=>{audioInit();openGarage()};
-$('garBack').onclick=()=>{G.state='menu';showScreen('menu');mountBike(save.sel);resetRide();updateMenu()};
+$('garBack').onclick=()=>{G.state='menu';showScreen('menu');mountBike(save.sel);resetRide();updateMenu();renderBikeSel()};
 /* touch */
 const IS_TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches;
 function tbtn(id,label,css,key){const b=document.createElement('div');b.className='tb';b.textContent=label;b.style.cssText=css;
@@ -773,6 +812,23 @@ tbtn('w','WHEELIE','right:12px;bottom:122px;font-size:10px','wheelie');tbtn('t',
 if(IS_TOUCH||Q.get('touch')==='1')document.body.classList.add('touch');
 addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
 const stl=document.createElement('style');stl.textContent='body.touch #speedo{bottom:auto;top:62px}body.touch #support{display:none}body.touch #rpmbar{width:120px}';document.head.appendChild(stl);
+/* ---------- settings + bike select ---------- */
+function renderSettings(){
+  const items=[
+   ['cam',T('camera'),G.cam?T('first'):T('rear')],
+   ['snd',T('snd'),AU.muted?T('off'):T('on')],
+   ['lang',T('langS'),lang==='ar'?'العربية':'English'],
+   ['gfx',T('gfx'),save.low?'60 FPS':'HD'],
+   ['tod',T('time'),save.tod==='day'?T('day'):T('sunset')],
+   ['fs',T('fs'),'']];
+  ['settingsMenu','settingsPause'].forEach(id=>{const c=$(id);c.innerHTML='';items.forEach(it=>{if(it[0]==='fs'&&$('fsBtn').style.display==='none')return;const b=document.createElement('button');b.className='btn';b.innerHTML=it[1]+(it[2]?'<small>'+it[2]+'</small>':'');b.onclick=()=>{audioInit();
+    if(it[0]==='cam')setCamMode(1-G.cam);else if(it[0]==='snd')setMuted(!AU.muted);else if(it[0]==='lang')$('langBtn').click();else if(it[0]==='gfx')$('qualBtn').click();else if(it[0]==='tod')$('todBtn').click();else if(it[0]==='fs')$('fsBtn').click();
+    renderSettings()};c.appendChild(b)})});
+}
+function renderBikeSel(){const d=BIKES[save.sel];$('bikeInfo').innerHTML='<b>'+d.name+'</b><span class="small">'+d.desc+' · '+d.vmax+' km/h</span>'}
+function cycleBike(dir){const o=save.owned.filter(id=>BIKES[id]);let i=o.indexOf(save.sel);i=(i+dir+o.length)%o.length;save.sel=o[i];persist();mountBike(save.sel);renderBikeSel();audioInit();G.rev=1}
+$('bikePrev').onclick=()=>cycleBike(-1);$('bikeNext').onclick=()=>cycleBike(1);
+const _al=applyLang;applyLang=function(){_al();renderSettings();renderBikeSel()};
 /* ---------- loop ---------- */
 let last=performance.now(),acc=0,fpsN=0,fpsT=0,lowChecked=0;
 function frame(now){
@@ -788,7 +844,7 @@ function frame(now){
 /* ---------- init ---------- */
 setMuted(!!save.muted);
 setTOD(Q.get('tod')==='sunset'?'sunset':save.tod||'day');
-mountBike(save.sel);resetRide();applyQuality();applyLang();
+mountBike(save.sel);resetRide();applyQuality();applyLang();renderSettings();renderBikeSel();
 if(Q.get('low')==='1'){save.low=true;applyQuality()}
 // debug/test hooks (harmless)
 window.__moto={G,keys,BIKES,AU,startRide,setCamMode,setTOD,openGarage,save,get B(){return B},THREE_REV:THREE.REVISION};
