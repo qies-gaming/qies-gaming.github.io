@@ -1,7 +1,7 @@
 (function(){
   // language: English by default, Arabic when the browser/SDK says so or the player chose it
   var lang='en';
-  try{var s=localStorage.getItem('batbout-lang');if(s==='ar'||s==='en')lang=s;else if(/^ar/i.test(navigator.language||''))lang='ar';localStorage.setItem('batbout-lang',lang)}catch(e){}
+  try{localStorage.setItem('batbout-lang','en')}catch(e){}
   // quality: fixed, crisp on any screen (no extra menu)
   window.__bbK=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
   var sdk=null,playing=false;
