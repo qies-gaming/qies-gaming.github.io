@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ألغاز حكايات سمسم</title>
+<meta name="description" content="30 لغز عربي من السهل للصعب. اكتب الجواب، خد تلميح إذا احتجت، واعرف ليش هو الصح. لعبة مجانية من قيس جيمنج.">
+<meta property="og:title" content="ألغاز حكايات سمسم">
+<meta property="og:description" content="30 لغز عربي من السهل للصعب. العب من المتصفح بدون تحميل.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#fdfcfb">
+<link rel="icon" href="img/mascot.png">
+<style>
+:root{
+  --ink:#4d3533; --ink2:rgb(77 53 51 / .7); --ink3:rgb(77 53 51 / .5); --ink4:rgb(77 53 51 / .2);
+  --line:rgb(77 53 51 / .1); --page:#fdfcfb; --muted:#f6f2ef;
+  --gold:#d8b76a; --fire:#e36d42; --ok:#73a89a; --red:#ed313e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--page); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  font-size:15px; line-height:1.75; -webkit-text-size-adjust:100%;
+}
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:16px 16px 30px;overflow:hidden}
+.wrap:before{
+  content:"";position:absolute;inset:-40px -10px auto -10px;height:320px;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(130% 100% at 50% -30%, color-mix(in srgb,var(--gold) 26%,transparent), transparent 72%),
+    radial-gradient(60% 50% at 8% 0%, color-mix(in srgb,var(--fire) 10%,transparent), transparent 70%),
+    radial-gradient(60% 50% at 94% 4%, color-mix(in srgb,var(--ok) 12%,transparent), transparent 70%);
+}
+.wrap>*{position:relative;z-index:1}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink2);text-decoration:none}
+.brand b{color:var(--ink)}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:2px 11px;border-radius:999px;background:var(--muted);border:1px solid var(--line);font-size:12px;font-weight:600;white-space:nowrap}
+.chip.hot{background:color-mix(in srgb,var(--fire) 14%,white);border-color:color-mix(in srgb,var(--fire) 35%,white);color:#8f3c1d}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;font-size:15px;line-height:1;padding:0}
+.icon-btn:hover{color:var(--ink);border-color:var(--ink4)}
+.hero{padding:14px 0 4px;text-align:center}
+.badge{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 12px;border-radius:20px;color:#4a2f18;font-size:30px;font-weight:700;line-height:1;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 82%,white),color-mix(in srgb,var(--fire) 55%,white));
+  box-shadow:0 6px 14px color-mix(in srgb,var(--gold) 40%,transparent)}
+.eyebrow{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.06em;color:color-mix(in srgb,var(--fire) 70%,var(--ink2))}
+h1.title{margin:0 0 10px;font-size:30px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
+.intro{margin:0 auto;max-width:34em;color:var(--ink2)}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 0}
+.summary>div{display:flex;flex-direction:column;gap:2px;padding:12px 8px;border-radius:16px;background:var(--muted);border:1px solid var(--line)}
+.summary b{font-size:19px;line-height:1.3}
+.summary span{font-size:12px;color:var(--ink2)}
+.chapters{display:flex;flex-direction:column;gap:10px;margin:24px 0 0}
+.chapter{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff;color:inherit;font:inherit;text-align:start;cursor:pointer;box-shadow:0 1px 2px rgb(77 53 51 / .05);transition:transform .16s,border-color .16s,box-shadow .16s}
+.chapter:hover:not(:disabled){transform:translateY(-2px);border-color:color-mix(in srgb,var(--gold) 55%,var(--line));box-shadow:0 2px 5px rgb(77 53 51 / .08),0 9px 10px rgb(77 53 51 / .06)}
+.chapter:disabled{cursor:default;background:color-mix(in srgb,var(--muted) 70%,white)}
+.chapter .num{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--gold) 30%,white);font-size:19px;font-weight:700}
+.chapter:disabled .num{background:var(--muted);color:var(--ink4)}
+.chapter .body{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-width:0}
+.chapter .name{font-size:17px;font-weight:700}
+.chapter .meta{font-size:12.5px;color:var(--ink2)}
+.chapter .meta.dim{color:var(--ink3)}
+.bar{display:block;height:6px;margin-top:5px;border-radius:999px;background:var(--muted);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--fire));transition:width .32s}
+.chapter .end{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+.stars{display:inline-flex;gap:2px;font-size:14px;line-height:1;color:var(--ink4)}
+.stars .on{color:var(--gold)}
+.stars.big{font-size:30px;gap:6px;justify-content:center;margin:4px 0 10px}
+.go{font-size:12px;font-weight:600;color:color-mix(in srgb,var(--fire) 80%,var(--ink2))}
+.lock{display:inline-flex;color:var(--ink3)}
+.settings{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
+.toggle i{width:10px;height:10px;border-radius:999px;background:var(--ink4);display:block}
+.toggle.on{color:var(--ink);border-color:color-mix(in srgb,var(--ok) 55%,var(--line));background:color-mix(in srgb,var(--ok) 10%,white)}
+.toggle.on i{background:var(--ok)}
+.note{margin:10px 0 0;font-size:12px;color:var(--ink3)}
+.linkbtn{padding:4px 0;min-height:32px;border:0;background:none;color:color-mix(in srgb,var(--fire) 85%,var(--ink));font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn.quiet{color:var(--ink3);text-decoration-style:dotted}
+.playbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px}
+.back{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
+.back:hover{color:var(--ink);border-color:var(--ink4)}
+.playbar .ttl{font-size:14px;font-weight:600}
+.playbar .cnt{font-size:12px;color:var(--ink2)}
+.dots{display:flex;gap:5px;margin-bottom:14px}
+.dots i{flex:1 1 0;height:5px;border-radius:999px;background:var(--muted);display:block}
+.dots i.solved{background:var(--ok)}
+.dots i.revealed{background:var(--gold)}
+.dots i.current{background:color-mix(in srgb,var(--ink) 45%,white)}
+.pcard{padding:20px 16px 18px;border:1px solid var(--line);border-radius:22px;background:#fff;box-shadow:0 2px 5px rgb(77 53 51 / .07),0 9px 10px rgb(77 53 51 / .05);animation:in .26s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.riddle{margin:0 0 16px;font-size:22px;line-height:1.75;font-weight:600}
+.hintline{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 18%,white);font-size:14px;color:#6f5a2a}
+.hintline b{margin-inline-end:6px}
+.answer{display:flex;gap:8px}
+input.answerbox{flex:1 1 auto;min-width:0;min-height:52px;padding:0 16px;border:1px solid var(--ink4);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:17px;font-weight:600;outline:none;transition:border-color .14s,box-shadow .14s}
+input.answerbox::placeholder{color:var(--ink4);font-weight:400}
+input.answerbox:focus{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+input.answerbox:disabled{background:var(--muted);color:var(--ink2)}
+.btn{min-height:52px;padding:0 22px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:transform .14s,background .14s,opacity .14s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fdfcfb}
+.btn:disabled{opacity:.45;cursor:default}
+.helpers{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
+.fb{margin-top:16px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--muted);font-size:14px}
+.fb b{font-size:15px}
+.fb p{margin:6px 0 0;color:var(--ink2)}
+.fb .ans{display:block;margin-top:6px;font-size:21px;font-weight:700}
+.fb .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:12.5px;color:var(--ink2)}
+.fb.wrong{background:color-mix(in srgb,var(--red) 7%,white);border-color:color-mix(in srgb,var(--red) 28%,white);animation:shake .32s ease both}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
+.fb.correct{background:color-mix(in srgb,var(--ok) 12%,white);border-color:color-mix(in srgb,var(--ok) 45%,white)}
+.fb.revealed{background:color-mix(in srgb,var(--gold) 15%,white);border-color:color-mix(in srgb,var(--gold) 45%,white)}
+.fb .okttl{display:inline-flex;align-items:center;gap:6px;color:#2f6a5b}
+.done{text-align:center;padding:30px 0 6px}
+.done p{margin:4px auto 6px;max-width:30em}
+.done .small{font-size:13px;color:var(--ink2)}
+.done-actions{display:flex;flex-direction:column;gap:10px;margin:20px auto 0;max-width:320px}
+.crown{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;font-weight:700;color:color-mix(in srgb,var(--gold) 70%,var(--ink))}
+.support{margin-top:26px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--muted);text-align:center}
+.support h2{margin:0 0 4px;font-size:16px}
+.support p{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.support .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.support a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
+.support a.main{background:var(--ink);border-color:var(--ink);color:#fdfcfb}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3);flex-wrap:wrap}
+.foot a{color:inherit}
+.light .pcard{animation:none;box-shadow:none}
+.light .fb.wrong{animation:none}
+.light .chapter{transition:none;box-shadow:none}
+.light .chapter:hover:not(:disabled){transform:none}
+.light .bar i{transition:none}
+.light .badge{box-shadow:none}
+@media (prefers-reduced-motion:reduce){.pcard,.fb.wrong{animation:none}.chapter,.btn,.bar i{transition:none}}
+@media (min-width:768px){.wrap{padding:22px 28px 34px}h1.title{font-size:36px}.riddle{font-size:25px}.pcard{padding:26px 24px 24px}.chapters{gap:12px}}
+@media (max-width:420px){h1.title{font-size:26px}.riddle{font-size:20px}.answer{flex-wrap:wrap}.answer .btn{flex:1 1 100%}.summary>div{padding:10px 4px}.summary b{font-size:16px}.playbar .cnt{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header class="top">
+    <a class="brand" href="https://qies-gaming.github.io/">ألعاب <b>قيس جيمنج</b></a>
+    <div class="top-actions" id="topActions"></div>
+  </header>
+  <main id="app"></main>
+  <footer class="foot">
+    <span>حكايات سمسم</span>
+    <span><a href="https://qies-gaming.github.io/">باقي الألعاب</a></span>
+  </footer>
+</div>
+<script>
+(function(){
+"use strict";
+
+var CHAPTERS = [
+  { key:"easy", name:"سهل", points:10, riddles:[
+    { id:"e1", text:"له أسنان كثيرة، وما بيعضّ حدا.", answers:["المشط","مشط","ممشط"], hint:"بتلاقيه بجيبك أو بمحفظتك.", explain:"أسنان المشط كتير، بس ولا واحد منها بيعض." },
+    { id:"e2", text:"إلها عين وحدة، وما بتشوف فيها.", answers:["إبرة","ابرة","الإبرة","الابرة"], hint:"بتدخل بالقماش.", explain:"الإبرة إلها عين بالآخر، بس ما بتشوف منها." },
+    { id:"e3", text:"بيمشي معك بالشمس، وإذا غاب الضوء راح.", answers:["الظل","ظل","الضل","ضل"], hint:"بتشوفه على الأرض وأنت ماشي.", explain:"الظل تابعك خطوة بخطوة، وبيختفي لما يغيب الضوء." },
+    { id:"e4", text:"بيت أبيض بلا باب ولا شباك، وجوّاته ساكن أصفر.", answers:["البيضة","بيضة","البيضه","بيضه","بيض"], hint:"بتفطرها الصبح.", explain:"قشرة بيضاء بلا مدخل، وجوّاها الصفار." },
+    { id:"e5", text:"كل ما أخذت منها، كبرت.", answers:["الحفرة","حفرة","الحفره","حفره","الجورة","جورة","حفير"], hint:"بتعملها بالتراب.", explain:"كل ما شلت تراب من الحفرة، صارت أوسع." },
+    { id:"e6", text:"بينزل من السما، وبيخلّي الأرض تخضرّ.", answers:["المطر","مطر","الشتا","شتا","غيث","أمطار","امطار"], hint:"بالشتوية كتير.", explain:"المطر بينزل من الغيم، وبيسقي الأرض." },
+    { id:"e7", text:"له راس وما له عيون، وبيخشّ بالخشب.", answers:["المسمار","مسمار"], hint:"شغل النجارين.", explain:"راس المسمار من فوق، وما بيحتاج عيون ليوصل." },
+    { id:"e8", text:"إنت ابن أمك وأبوك، ومش أخوك ولا أختك.", answers:["أنت","انت","انتا","أنتا"], hint:"بص بالمراية.", explain:"إنت ابن أمك وأبوك، وبنفس الوقت مش أخوك." },
+    { id:"e9", text:"بيتكلم بلا لسان، وبيوصّلك صوت الناس من بعيد.", answers:["التلفون","تلفون","الهاتف","هاتف","الموبايل","موبايل","الجوال","جوال"], hint:"بجيبك دايماً.", explain:"التلفون بيوصّل الكلام بلا لسان." },
+    { id:"e10", text:"على الباب، وبيتكلم بلا فم لما حدا يزورك.", answers:["الجرس","جرس","الجرسة","جرسة"], hint:"بتدقه قبل ما تدخل.", explain:"الجرس بيعلن الزائر بصوت، وبلا فم." }
+  ]},
+  { key:"medium", name:"متوسط", points:20, riddles:[
+    { id:"m1", text:"أخضر بالأرض، أسود بالسوق، أحمر بالبيت.", answers:["الشاي","شاي","الشايه","شايه"], hint:"بتشربه بعد الأكل.", explain:"ورق الشاي أخضر بالزرع، بينشف وبيصير أسود بالسوق، وبيصبغ المي أحمر بالكاسة." },
+    { id:"m2", text:"له وجه وما له راس، وله إيدين وما له رجلين.", answers:["الساعة","ساعة","الساعه","ساعه"], hint:"بتلبسها على إيدك.", explain:"الساعة إلها وجه وعقارب، بس ما إلها راس ولا رجلين." },
+    { id:"m3", text:"له لسان، وما بيتكلم.", answers:["الحذاء","حذاء","الجزمة","جزمة","الجزمه","جزمه","الكندرة","كندرة","شبشب"], hint:"بتلبسه بقدمك.", explain:"الحذاء إله لسان من جواته، بس ما بيحكي." },
+    { id:"m4", text:"كل ما احترقت، صغرت.", answers:["الشمعة","شمعة","الشمعه","شمعه","شموع"], hint:"بتضوي بالعتمة.", explain:"الشمعة بتنقص كل ما النار بتاكل منها." },
+    { id:"m5", text:"بتخش المي، وما بتتبلّل.", answers:["الضوء","ضوء","الضو","ضو","النور","نور"], hint:"بتشوفه بالغرفة لما تكون فاضية.", explain:"الضوء بيدخل المي، بس ما بيصيبه بلل." },
+    { id:"m6", text:"بينزل أبيض من السما، وبيذوب بأول لمسة.", answers:["الثلج","ثلج","التلج","تلج"], hint:"بالجبل بالشتوية.", explain:"الثلج مي متجمّد، وبيرجع مي بأول لمسة." },
+    { id:"m7", text:"شايل بيته على ظهره، وبيمشي على راحته.", answers:["السلحفاة","سلحفاة","السلحفاه","سلحفاه","الحلزون","حلزون"], hint:"بطيئة كتير.", explain:"قوقعتها هي بيتها، وبتشيله وين ما تروح." },
+    { id:"m8", text:"كل ما كبر زاد، وكل ما زاد نقص.", answers:["العمر","عمر"], hint:"ما بترجعه لورا.", explain:"العمر بيكبر كل سنة، وكل ما كبر قلّ الي بقي منه." },
+    { id:"m9", text:"بتشوف كل شي، وما بتشوف حالها.", answers:["المرآة","مرآة","المرايا","مرايا","المراية","مراية"], hint:"بالحمام.", explain:"المرآة بتعكس كل شي قدامها، وما بتقدر تشوف حالها." },
+    { id:"m10", text:"كل ما أكلت منه أكتر عطشت، وبتلاقيه بالبحر.", answers:["الملح","ملح"], hint:"بتحطه على الأكل.", explain:"الملح بيزيد العطش، وهو الي بيملّي البحر." }
+  ]},
+  { key:"hard", name:"صعب", points:30, riddles:[
+    { id:"h1", text:"بترفع سفن كبيرة، وما بترفع مسمار صغير.", answers:["البحر","بحر"], hint:"مالح وواسع.", explain:"البحر بيشيل السفن على سطحه، والمسمار بيغرق للقاع." },
+    { id:"h2", text:"بتاكل الخشب وما بتشبع، وبتولّع بلا كهربا، وبتخاف من المي.", answers:["النار","نار"], hint:"بتشعلها بولّاعة.", explain:"النار بتاكل الحطب وبتضل جوعانة." },
+    { id:"h3", text:"إلها خمس صوابع، وما فيها ولا عظمة.", answers:["القفاز","قفاز","الكفوف","كفوف","الجوانتي","جوانتي","قفازات"], hint:"بتلبسها بالشتا.", explain:"القفاز إله خمس صوابع، بس ولا عظمة جواته." },
+    { id:"h4", text:"موجود بنص «القدس»، وما بتلاقيه بأولها ولا بآخرها.", answers:["ق","القاف","حرف القاف","حرف قاف","قاف"], hint:"عدّ حروف الكلمة.", explain:"ا ل ق د س، نص الكلمة هو حرف القاف." },
+    { id:"h5", text:"كل ما تشاركها مع الناس، بتزيد عندك.", answers:["العلم","علم","المعرفة","معرفة","المعرفه","معرفه"], hint:"ما بتنقص لما تعطيها.", explain:"العلم بينتشر لما تحكيه، وما بينقص منك." },
+    { id:"h6", text:"بتحكي كل لغات العالم، وما تعلمت ولا لغة.", answers:["الصدى","صدى"], hint:"بغرفة فاضية بترجع تسمع حالك.", explain:"الصدى بيرجّع صوتك بأي لغة بتحكيها." },
+    { id:"h7", text:"بينكسر بلا ما تلمسه، وما بيتصلّح بغراء.", answers:["الوعد","وعد","الكلمة","كلمة","العهد","عهد"], hint:"كلمة بتعطيها لغيرك.", explain:"الوعد بينكسر بالكلام، وما في غراء بيرجّعه." },
+    { id:"h8", text:"بتشرب بلا فم، وبتاكل بلا معدة، وبتتنفس بلا رئة.", answers:["الشجرة","شجرة","الشجره","شجره"], hint:"بتعطيك ظل وفواكه.", explain:"الشجرة بتشرب من جذورها، وبتاخد هوا بلا رئة." },
+    { id:"h9", text:"بتقرصك وما إلها إيدين، وبتخليك ترتجف بلا خوف.", answers:["البرد","برد","البرودة","برودة"], hint:"بالشتوية بتحسها بالصبح.", explain:"البرد بيقرص الجلد، وما إله إيدين." },
+    { id:"h10", text:"إلها أربع رجلين وما بتمشي، وإلها ظهر وما بتنحني.", answers:["الكرسي","كرسي","كرسى"], hint:"بتقعد عليها.", explain:"الكرسي إله أربع رجلين وظهر، بس ما بيمشي ولا بينحني." }
+  ]}
+];
+
+var TOTAL = CHAPTERS.reduce(function(n,c){return n+c.riddles.length},0);
+var KEY = "qg-riddles-v1";
+var STEAM = "https://steamcommunity.com/profiles/76561199844018991/wishlist";
+var CHANNEL = "https://www.youtube.com/@qies.stories";
+var HUB = "https://qies-gaming.github.io/";
+
+var progress = { solved:[], revealed:[], points:0, bestStreak:0, sound:true, light:false };
+var view = { screen:"home", chapter:0, index:0, input:"", feedback:null, hint:false, wrong:0 };
+var streak = 0;
+var confirmReset = false;
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    var p = JSON.parse(raw);
+    if(!p || typeof p!=="object") return;
+    progress.solved = Array.isArray(p.solved)?p.solved:[];
+    progress.revealed = Array.isArray(p.revealed)?p.revealed:[];
+    progress.points = Number(p.points)||0;
+    progress.bestStreak = Number(p.bestStreak)||0;
+    progress.sound = p.sound!==false;
+    progress.light = p.light===true;
+  }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(progress)); }catch(e){} }
+
+function has(list,id){ return list.indexOf(id)>-1; }
+function doneIn(ci){ return CHAPTERS[ci].riddles.filter(function(r){return has(progress.solved,r.id)||has(progress.revealed,r.id)}).length; }
+function solvedIn(ci){ return CHAPTERS[ci].riddles.filter(function(r){return has(progress.solved,r.id)}).length; }
+function totalDone(){ var s=progress.solved.concat(progress.revealed); var u={}; s.forEach(function(x){u[x]=1}); return Object.keys(u).length; }
+function unlocked(ci){ return ci===0 || doneIn(ci-1)>=5; }
+
+var DIA = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+function norm(v){
+  return String(v).replace(DIA,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/[ىي]/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim().toLowerCase();
+}
+function noAl(v){ return v.replace(/^ال/,""); }
+function isCorrect(guess,r){
+  var a = norm(guess);
+  if(!a) return false;
+  return r.answers.some(function(ans){ var e=norm(ans); return a===e || noAl(a)===noAl(e); });
+}
+
+var actx=null;
+function tone(kind){
+  if(!progress.sound) return;
+  try{
+    var C = window.AudioContext||window.webkitAudioContext;
+    if(!C) return;
+    if(!actx) actx = new C();
+    if(actx.state==="suspended") actx.resume();
+    var t0=actx.currentTime;
+    function beep(f,at,len,type,vol){
+      var o=actx.createOscillator(), g=actx.createGain();
+      o.type=type; o.frequency.setValueAtTime(f,t0+at);
+      g.gain.setValueAtTime(0,t0+at);
+      g.gain.linearRampToValueAtTime(vol,t0+at+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+at+len);
+      o.connect(g); g.connect(actx.destination); o.start(t0+at); o.stop(t0+at+len+0.02);
+    }
+    if(kind==="ok"){ beep(587.33,0,0.14,"sine",0.16); beep(880,0.1,0.22,"sine",0.14); }
+    else if(kind==="no"){ beep(146.83,0,0.2,"triangle",0.12); beep(110,0.09,0.2,"triangle",0.1); }
+    else { beep(520,0,0.05,"sine",0.07); }
+  }catch(e){}
+}
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function starsHTML(n){ var h=""; for(var i=1;i<=3;i++){ h+='<span'+(i<=n?' class="on"':'')+'>'+(i<=n?"★":"☆")+'</span>'; } return h; }
+
+var ICON_SOUND=function(on){
+  return on
+    ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"></path><path d="M15.5 9a4 4 0 0 1 0 6"></path><path d="M18 6.5a7.5 7.5 0 0 1 0 11"></path></svg>'
+    : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"></path><path d="M16 9.5l4.5 5"></path><path d="M20.5 9.5l-4.5 5"></path></svg>';
+};
+var ICON_BOLT=function(on){
+  return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(on?' style="opacity:.55"':'')+'><path d="M13 2.5 5.5 13.5H11l-1 8 8-11.5h-5.5z"></path></svg>';
+};
+var ICON_FULL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg>';
+var LOCK_SVG='<span class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"></rect><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"></path></svg></span>';
+var CHECK_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.6 9.6 17.2 19 7.8"></path></svg>';
+var FLAME_SVG='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c3.1 3.2 4.9 5.6 4.9 8.3a4.9 4.9 0 0 1-9.8 0c0-1.2.4-2.3 1.2-3.4.4 1 1 1.6 1.9 1.9.3-2.4.7-4.4 1.8-6.8Z"></path></svg>';
+var CROWN_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4l4.2 3 4.3-6 4.3 6 4.2-3-1.7 9.1H5.2L3.5 8.4Z"></path></svg>';
+
+function supportHTML(){
+  return '<section class="support">'+
+    '<h2>عجبتك اللعبة؟ 🎁</h2>'+
+    '<p>بتساعدني أكمل ألعاب وقصص جديدة.</p>'+
+    '<div class="row">'+
+      '<a class="main" href="'+STEAM+'" target="_blank" rel="noopener">ادعمني بهدية ستيم 🎁</a>'+
+      '<a href="'+CHANNEL+'" target="_blank" rel="noopener">اشترك بحكايات سمسم</a>'+
+    '</div>'+
+  '</section>';
+}
+
+function topActionsHTML(){
+  var h = '<span class="chip">'+progress.points+' نقطة</span>';
+  if(streak>=2) h += '<span class="chip hot">'+streak+' '+FLAME_SVG+'</span>';
+  h += '<button class="icon-btn" data-act="sound" title="'+(progress.sound?"اطفي الصوت":"شغّل الصوت")+'" aria-label="الصوت">'+ICON_SOUND(progress.sound)+'</button>';
+  h += '<button class="icon-btn" data-act="light" title="وضع خفيف" aria-label="وضع خفيف">'+ICON_BOLT(progress.light)+'</button>';
+  h += '<button class="icon-btn" data-act="full" title="ملء الشاشة" aria-label="ملء الشاشة">'+ICON_FULL+'</button>';
+  return h;
+}
+
+function homeHTML(){
+  var sum = totalDone();
+  var h = '<section class="hero">'+
+    '<span class="badge" aria-hidden="true">؟</span>'+
+    '<p class="eyebrow">لعبة ألغاز</p>'+
+    '<h1 class="title">ألغاز حكايات سمسم</h1>'+
+    '<p class="intro">'+TOTAL+' لغز مرتّبين من السهل للصعب. اقرأ اللغز، فكّر شوي، واكتب الجواب. كل ما تحل بلا تلميح، بتاخد نقاط أكتر.</p>'+
+    '<div class="summary">'+
+      '<div><b>'+sum+' من '+TOTAL+'</b><span>ألغاز خلصت</span></div>'+
+      '<div><b>'+progress.points+'</b><span>نقاط</span></div>'+
+      '<div><b>'+progress.bestStreak+'</b><span>أطول سلسلة</span></div>'+
+    '</div></section>'+
+    '<section class="chapters" aria-label="الفصول">';
+  CHAPTERS.forEach(function(c,ci){
+    var ok = unlocked(ci), done = doneIn(ci), sol = solvedIn(ci), pct = Math.round(done/c.riddles.length*100);
+    var st = sol>=9?3:sol>=7?2:sol>=5?1:0;
+    h += '<button class="chapter" data-act="chapter" data-ci="'+ci+'"'+(ok?'':' disabled')+'>'+
+      '<span class="num">'+(ci+1)+'</span>'+
+      '<span class="body"><span class="name">'+c.name+'</span>'+
+        (ok
+          ? '<span class="meta">محلول '+sol+' من '+c.riddles.length+'</span><span class="meta dim">'+c.points+' نقطة للغز</span>'
+          : '<span class="meta">بتفتح لما تحل 5 ألغاز بالفصل الي قبله</span>')+
+        '<span class="bar"><i style="width:'+pct+'%"></i></span>'+
+      '</span>'+
+      '<span class="end">'+(ok
+        ? '<span class="stars">'+starsHTML(st)+'</span><span class="go">'+(done===c.riddles.length?"رجّع العب":done>0?"كمّل":"ابدأ")+'</span>'
+        : LOCK_SVG)+'</span>'+
+    '</button>';
+  });
+  h += '</section>'+
+    '<p class="note">وضع خفيف بيوقف الحركة والظلال، منيح للتلفونات القديمة. الصوت والوضع بينحفظوا على جهازك.</p>'+
+    '<p class="note" style="margin-top:12px"><button class="linkbtn" data-act="reset">'+(confirmReset?"متأكد؟ اضغط مرة تانية":"ابدأ من جديد")+'</button></p>'+
+    supportHTML();
+  return h;
+}
+
+function playHTML(){
+  var c = CHAPTERS[view.chapter], r = c.riddles[view.index];
+  var locked = !!view.feedback;
+  var dots = c.riddles.map(function(x,i){
+    var cls = has(progress.solved,x.id)?"solved":has(progress.revealed,x.id)?"revealed":(i===view.index?"current":"");
+    return '<i class="'+cls+'"></i>';
+  }).join("");
+  var h = '<div class="playbar">'+
+      '<button class="back" data-act="home">رجوع</button>'+
+      '<span class="ttl">فصل '+c.name+'</span>'+
+      '<span class="cnt">لغز '+(view.index+1)+' من '+c.riddles.length+'</span>'+
+    '</div>'+
+    '<div class="dots" aria-hidden="true">'+dots+'</div>'+
+    '<div class="pcard">'+
+      '<p class="riddle">'+esc(r.text)+'</p>'+
+      (view.hint?'<p class="hintline"><b>تلميح:</b> '+esc(r.hint)+'</p>':'')+
+      '<div class="answer">'+
+        '<input class="answerbox" id="ans" type="text" dir="rtl" lang="ar" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="اكتب الجواب هنا" aria-label="الجواب" value="'+esc(view.input)+'"'+(locked?' disabled':'')+'>'+
+        '<button class="btn primary" data-act="check"'+(locked?' disabled':'')+'>تحقّق</button>'+
+      '</div>'+
+      (locked?'':'<div class="helpers"><button class="linkbtn" data-act="hint">بدي تلميح (نص النقاط)</button><button class="linkbtn quiet" data-act="reveal">شوف الجواب</button></div>')+
+      feedbackHTML(r,c);
+  h += '</div>';
+  return h;
+}
+
+function feedbackHTML(r,c){
+  if(!view.feedback) return "";
+  if(view.feedback.kind==="wrong"){
+    return '<div class="fb wrong" role="status"><b>مش هيك.</b> جرّب مرة تانية'+(view.wrong>=2?"، أو خد تلميح.":".")+'</div>';
+  }
+  if(view.feedback.kind==="correct"){
+    return '<div class="fb correct" role="status"><b class="okttl">صح عليك! '+CHECK_SVG+'</b>'+
+      '<span class="ans">'+esc(r.answers[0])+'</span><p>'+esc(r.explain)+'</p>'+
+      '<div class="foot"><span>'+(view.feedback.earned>0?"+"+view.feedback.earned+" نقطة":"حلّيتها قبل هيك")+'</span>'+
+      '<button class="btn primary" data-act="next">'+(view.index+1>=c.riddles.length?"شوف النتيجة":"اللغز الجاي")+'</button></div></div>';
+  }
+  return '<div class="fb revealed" role="status"><b>الجواب</b>'+
+    '<span class="ans">'+esc(r.answers[0])+'</span><p>'+esc(r.explain)+'</p>'+
+    '<div class="foot"><span>بلا نقاط</span>'+
+    '<button class="btn primary" data-act="next">'+(view.index+1>=c.riddles.length?"شوف النتيجة":"اللغز الجاي")+'</button></div></div>';
+}
+
+function doneHTML(){
+  var c = CHAPTERS[view.chapter], sol = solvedIn(view.chapter);
+  var st = sol>=9?3:sol>=7?2:sol>=5?1:0;
+  var next = view.chapter+1 < CHAPTERS.length ? view.chapter+1 : -1;
+  var all = totalDone()>=TOTAL;
+  var h = '<div class="done">'+
+    '<p class="eyebrow">خلص الفصل</p>'+
+    '<h2 class="title">'+c.name+'</h2>'+
+    '<div class="stars big">'+starsHTML(st)+'</div>'+
+    '<p>حلّيت '+sol+' من '+c.riddles.length+' صح، ومجموعك صار '+progress.points+' نقطة.</p>'+
+    (st<3?'<p class="small">بدك 9 ألغاز صح بلا مساعدة لتاخد التلات نجوم. رجّع العب الفصل وأعد المحاولة.</p>':'')+
+    '<div class="done-actions">';
+  if(next!==-1 && unlocked(next)) h += '<button class="btn primary" data-act="chapter" data-ci="'+next+'">الفصل الجاي: '+CHAPTERS[next].name+'</button>';
+  h += '<button class="btn" data-act="chapter" data-ci="'+view.chapter+'">رجّع الفصل</button>'+
+       '<button class="linkbtn" data-act="home">الفصول كلها</button>'+
+       '</div>'+
+    (all?'<p class="crown">'+CROWN_SVG+' حلّيت كل الألغاز</p>':'')+
+    '</div>'+ supportHTML();
+  return h;
+}
+
+var app = document.getElementById("app");
+var topActions = document.getElementById("topActions");
+var wrap = document.getElementById("wrap");
+
+function render(keepFocus){
+  document.body.classList.toggle("light", !!progress.light);
+  topActions.innerHTML = topActionsHTML();
+  if(view.screen==="home") app.innerHTML = homeHTML();
+  else if(view.screen==="play") app.innerHTML = playHTML();
+  else app.innerHTML = doneHTML();
+  var box = document.getElementById("ans");
+  if(box){
+    box.value = view.input;
+    if(keepFocus && !box.disabled){
+      box.focus();
+      try{ box.setSelectionRange(box.value.length, box.value.length); }catch(e){}
+    }
+  }
+}
+
+function startChapter(ci){
+  if(!unlocked(ci)) return;
+  var c = CHAPTERS[ci];
+  var first = 0;
+  for(var i=0;i<c.riddles.length;i++){ if(!has(progress.solved,c.riddles[i].id) && !has(progress.revealed,c.riddles[i].id)){ first=i; break; } }
+  view.screen="play"; view.chapter=ci; view.index=first;
+  view.input=""; view.feedback=null; view.hint=false; view.wrong=0;
+  render(true);
+}
+
+function submit(){
+  if(view.screen!=="play" || view.feedback) return;
+  var c = CHAPTERS[view.chapter], r = c.riddles[view.index];
+  var box = document.getElementById("ans");
+  var guess = ((box?box.value:"")||view.input).trim();
+  if(!guess){ if(box) box.focus(); return; }
+  if(isCorrect(guess,r)){
+    var base = c.points;
+    var earned = (view.hint || view.wrong>0) ? Math.round(base/2) : base;
+    var already = has(progress.solved,r.id);
+    if(!already){
+      progress.solved.push(r.id);
+      progress.revealed = progress.revealed.filter(function(x){return x!==r.id});
+      progress.points += earned;
+      streak += 1;
+      if(streak>progress.bestStreak) progress.bestStreak = streak;
+      save();
+    }
+    view.feedback = { kind:"correct", earned: already?0:earned };
+    tone("ok");
+    render(false);
+    return;
+  }
+  view.wrong += 1; streak = 0;
+  view.feedback = { kind:"wrong" };
+  view.input = "";
+  tone("no");
+  render(true);
+}
+
+function reveal(){
+  if(view.screen!=="play" || view.feedback) return;
+  var r = CHAPTERS[view.chapter].riddles[view.index];
+  if(!has(progress.solved,r.id) && !has(progress.revealed,r.id)){ progress.revealed.push(r.id); save(); }
+  streak = 0;
+  view.feedback = { kind:"revealed" };
+  render(false);
+}
+
+function next(){
+  var c = CHAPTERS[view.chapter];
+  if(view.index+1 >= c.riddles.length){ view.screen="done"; render(false); return; }
+  view.index += 1; view.input=""; view.feedback=null; view.hint=false; view.wrong=0;
+  render(true);
+}
+
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest("[data-act]");
+  if(!t) return;
+  var act = t.getAttribute("data-act");
+  if(act==="chapter"){ tone("tap"); startChapter(Number(t.getAttribute("data-ci"))); }
+  else if(act==="home"){ view.screen="home"; confirmReset=false; render(false); }
+  else if(act==="check"){ submit(); }
+  else if(act==="hint"){ view.hint=true; tone("tap"); render(true); }
+  else if(act==="reveal"){ reveal(); }
+  else if(act==="next"){ next(); }
+  else if(act==="reset"){
+    if(!confirmReset){ confirmReset=true; render(false); return; }
+    progress = { solved:[], revealed:[], points:0, bestStreak:0, sound:progress.sound, light:progress.light };
+    streak=0; confirmReset=false; save(); view.screen="home"; render(false);
+  }
+  else if(act==="sound"){ progress.sound=!progress.sound; if(progress.sound) tone("tap"); save(); render(false); }
+  else if(act==="light"){ progress.light=!progress.light; save(); render(false); }
+  else if(act==="full"){
+    try{
+      if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){}).call(document.documentElement); }
+      else { document.exitFullscreen(); }
+    }catch(e){}
+  }
+});
+
+document.addEventListener("input", function(ev){
+  if(ev.target && ev.target.id==="ans"){ view.input = ev.target.value; }
+});
+
+document.addEventListener("keydown", function(ev){
+  if(ev.target && ev.target.id==="ans" && ev.key==="Enter"){ ev.preventDefault(); submit(); }
+});
+
+load();
+render(false);
+})();
+</script>
+</body>
+</html>
